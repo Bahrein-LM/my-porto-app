@@ -2,7 +2,7 @@
 
 @layer base {
   :root {
-    --background: #110303;
+    --background: #080101;
     --foreground: #f8fafc;
   }
 
@@ -11,7 +11,7 @@
   }
 
   body {
-    background-color: #110303;
+    background-color: #080101;
     color: #f8fafc;
     overflow-x: hidden;
     font-family: system-ui, -apple-system, sans-serif;

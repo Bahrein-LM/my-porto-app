@@ -16,6 +16,8 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
-    "lucide-svelte": "^1.0.1"
+    "lucide-svelte": "^1.0.1",
+    "three": "^0.187.0",
+    "three-globe": "^2.45.6"
   }
 }

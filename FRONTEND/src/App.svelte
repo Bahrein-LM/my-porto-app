@@ -11,7 +11,7 @@
   import { navItems } from './data';
 </script>
 
-<main class="relative bg-[#110303] min-h-screen text-white flex justify-center items-center flex-col mx-auto sm:px-10 px-5 overflow-clip selection:bg-red-900 selection:text-white">
+<main class="relative bg-[#080101] min-h-screen text-white flex justify-center items-center flex-col mx-auto sm:px-10 px-5 overflow-clip selection:bg-red-900 selection:text-white">
   <div class="max-w-7xl w-full">
     <!-- 01. Floating Navigation Bar -->
     <FloatingNav {navItems} />
