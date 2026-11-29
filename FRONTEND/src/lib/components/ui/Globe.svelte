@@ -26,7 +26,7 @@
     // Camera setup
     const aspect = containerRef.clientWidth / containerRef.clientHeight || 1.2;
     const camera = new THREE.PerspectiveCamera(50, aspect, 180, 1800);
-    const cameraZ = 280;
+    const cameraZ = 290;
     camera.position.z = cameraZ;
 
     // Renderer setup
@@ -48,19 +48,19 @@
     controls.maxPolarAngle = Math.PI - Math.PI / 3;
 
     // Lighting setup for "dark-red" and "black" executive atmosphere
-    const ambientLight = new THREE.AmbientLight(globeConfig.ambientLight || '#ef4444', 1.0);
+    const ambientLight = new THREE.AmbientLight(globeConfig.ambientLight || '#ef4444', 1.1);
     scene.add(ambientLight);
 
-    const dirLightLeft = new THREE.DirectionalLight(globeConfig.directionalLeftLight || '#ff2a5f', 1.5);
-    dirLightLeft.position.set(-400, 100, 400);
+    const dirLightLeft = new THREE.DirectionalLight(globeConfig.directionalLeftLight || '#ff2a5f', 1.8);
+    dirLightLeft.position.set(-300, 150, 300);
     scene.add(dirLightLeft);
 
-    const dirLightTop = new THREE.DirectionalLight(globeConfig.directionalTopLight || '#ffffff', 1.2);
-    dirLightTop.position.set(-200, 500, 200);
+    const dirLightTop = new THREE.DirectionalLight(globeConfig.directionalTopLight || '#ffffff', 1.3);
+    dirLightTop.position.set(-100, 450, 250);
     scene.add(dirLightTop);
 
-    const pointLight = new THREE.PointLight(globeConfig.pointLight || '#ff4444', 1.8);
-    pointLight.position.set(-200, 500, 200);
+    const pointLight = new THREE.PointLight(globeConfig.pointLight || '#ff4444', 2.0);
+    pointLight.position.set(-150, 400, 250);
     scene.add(pointLight);
 
     // ThreeGlobe Instance
