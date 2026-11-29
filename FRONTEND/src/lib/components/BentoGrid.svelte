@@ -14,7 +14,7 @@
 </script>
 
 <section class="py-20 w-full" id="about">
-  <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-5 gap-4 lg:gap-8 mx-auto">
+  <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-5 gap-4 lg:gap-8 w-full mx-auto">
     {#each gridItems as item}
       <div
         class="relative overflow-hidden rounded-2xl group/bento shadow-xl shadow-red-950/40 hover:shadow-red-800/30 transition duration-300 justify-between flex flex-col space-y-4 border border-white/[0.1] {item.className}"

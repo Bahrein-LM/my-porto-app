@@ -11,15 +11,16 @@
   import { navItems } from './data';
 </script>
 
-<main class="relative bg-[#080101] min-h-screen text-white flex justify-center items-center flex-col mx-auto sm:px-10 px-5 overflow-clip selection:bg-red-900 selection:text-white">
-  <div class="max-w-7xl w-full">
-    <!-- 01. Floating Navigation Bar -->
-    <FloatingNav {navItems} />
+<main class="relative bg-[#080101] min-h-screen text-white w-full overflow-x-hidden selection:bg-red-900 selection:text-white">
+  <!-- 01. Floating Navigation Bar -->
+  <FloatingNav {navItems} />
 
-    <!-- 02. Hero Section with Spotlights & Grid Mask -->
-    <Hero />
+  <!-- 02. Hero Section with Full-Bleed Edge-to-Edge Background & 3D Globe -->
+  <Hero />
 
-    <!-- 03. About Me Section with 3D Profile Card -->
+  <!-- Content Container for Lower Sections (Expanded Max-Width matching Hero Section) -->
+  <div class="max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-12 xl:px-16 flex flex-col items-center">
+    <!-- 03. About Me Section with Profile Card -->
     <About />
 
     <!-- 04. Bento Grid (Skills, Timezone, AI Knowledge & Copy Email) -->

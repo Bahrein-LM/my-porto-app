@@ -8,17 +8,17 @@
   } = $props();
 </script>
 
-<div class="relative w-full h-[380px] sm:h-[460px] md:h-[520px] lg:h-[580px] flex items-center justify-center">
-  <!-- Glowing dark-red radial aura behind globe -->
+<div class="relative w-full h-[500px] sm:h-[580px] md:h-[620px] lg:h-[700px] xl:h-[760px] flex items-center justify-center">
+  <!-- Glowing dark-red ambient radial aura centered directly behind globe -->
   <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-    <div class="w-[260px] sm:w-[340px] md:w-[420px] h-[260px] sm:h-[340px] md:h-[420px] rounded-full bg-red-600/20 blur-[100px]"></div>
+    <div class="w-[380px] sm:w-[480px] md:w-[560px] lg:w-[660px] xl:w-[720px] h-[380px] sm:h-[480px] md:h-[560px] lg:h-[660px] xl:h-[720px] rounded-full bg-red-600/25 blur-[140px]"></div>
   </div>
 
-  <!-- 3D Interactive Globe Canvas -->
-  <div class="w-full h-full relative z-10 flex items-center justify-center">
+  <!-- 3D Interactive Globe Canvas with closest-side radial fade to guarantee zero boundary clipping -->
+  <div
+    class="w-full h-full relative z-10 flex items-center justify-center"
+    style="-webkit-mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 58%, rgba(0,0,0,0.7) 78%, rgba(0,0,0,0) 97%); mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 58%, rgba(0,0,0,0.7) 78%, rgba(0,0,0,0) 97%);"
+  >
     <Globe {globeConfig} {data} />
   </div>
-
-  <!-- Subtle Bottom Vignette Mask to blend with background -->
-  <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-[#080101] to-transparent pointer-events-none z-20"></div>
 </div>

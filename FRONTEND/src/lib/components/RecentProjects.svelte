@@ -10,7 +10,7 @@
     Exploration of interactive 3D web apps, high-concurrency SaaS platforms, and animated showcase sites.
   </p>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 max-w-6xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 w-full mx-auto">
     {#each projects as project}
       <div
         class="group relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#1a0505]/80 backdrop-blur-xl p-6 md:p-8 flex flex-col justify-between shadow-2xl shadow-red-950/40 hover:border-red-600/50 hover:shadow-red-900/30 transition-all duration-300"

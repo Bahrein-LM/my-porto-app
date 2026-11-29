@@ -38,7 +38,7 @@
     Verified credentials in modern frontend engineering, backend architecture, and AI integration.
   </p>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full mx-auto">
     {#each certifications as cert}
       <div
         role="button"

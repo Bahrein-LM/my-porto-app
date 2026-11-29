@@ -10,7 +10,7 @@
     Hands-on engineering across frontend reactivity, API design, and client-centric product deliveries.
   </p>
 
-  <div class="w-full grid lg:grid-cols-4 grid-cols-1 gap-8 max-w-6xl mx-auto">
+  <div class="w-full grid lg:grid-cols-4 grid-cols-1 gap-6 lg:gap-8 mx-auto">
     {#each workExperience as card}
       <div
         class="relative overflow-hidden rounded-3xl border border-red-900/40 bg-gradient-to-br from-[#280909]/90 to-[#140303]/95 p-6 md:p-8 flex flex-col justify-between shadow-xl shadow-red-950/40 hover:border-red-600/50 hover:shadow-red-800/25 transition-all duration-300 {card.className}"

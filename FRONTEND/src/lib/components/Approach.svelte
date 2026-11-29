@@ -32,7 +32,7 @@
     A disciplined 3-phase methodology ensuring strategic alignment, transparent progress, and bulletproof deployment.
   </p>
 
-  <div class="py-6 grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+  <div class="py-6 grid grid-cols-1 lg:grid-cols-3 gap-6 w-full mx-auto">
     {#each phases as phase}
       <div
         class="group/card relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#1a0505]/70 backdrop-blur-xl p-8 flex flex-col items-center justify-center text-center min-h-[30rem] shadow-2xl shadow-red-950/40 hover:border-red-600/50 transition-all duration-300"

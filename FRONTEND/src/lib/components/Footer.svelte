@@ -3,13 +3,13 @@
   import { socialMedia } from '../../data';
 </script>
 
-<footer class="w-full pb-16 pt-20 relative" id="contact">
-  <!-- Subtle Background Glow -->
-  <div class="w-full absolute left-0 -bottom-36 min-h-96 pointer-events-none opacity-50">
-    <img src="/footer-grid.svg" alt="grid" class="w-full h-full opacity-30" />
+<footer class="w-full min-h-[75vh] flex flex-col justify-between pt-28 sm:pt-36 lg:pt-40 pb-8 sm:pb-10 relative overflow-hidden" id="contact">
+  <!-- Subtle Background Glow (Contained within footer bounds) -->
+  <div class="w-full h-full absolute inset-0 pointer-events-none opacity-40 overflow-hidden">
+    <img src="/footer-grid.svg" alt="grid" class="w-full h-full object-cover opacity-25" />
   </div>
 
-  <div class="flex flex-col items-center text-center max-w-3xl mx-auto relative z-10 px-4">
+  <div class="flex flex-col items-center text-center max-w-3xl mx-auto relative z-10 px-4 my-auto">
     <h1 class="heading text-white max-w-2xl leading-tight">
       Ready to take <span class="text-red-600">your</span> digital presence to the next level?
     </h1>
@@ -22,8 +22,8 @@
     </a>
   </div>
 
-  <!-- Bottom Bar: Copyright & Socials -->
-  <div class="flex mt-20 md:flex-row flex-col justify-between items-center gap-6 border-t border-white/[0.08] pt-8 max-w-6xl mx-auto relative z-10 px-4">
+  <!-- Bottom Bar: Copyright & Socials (Full width matching 1440px container, cleanly positioned at bottom) -->
+  <div class="flex mt-auto md:flex-row flex-col justify-between items-center gap-6 border-t border-white/[0.08] pt-6 sm:pt-8 w-full relative z-10 px-2 sm:px-4">
     <p class="text-slate-400 text-xs md:text-sm font-light">
       Copyright © 2024 Little-M • Bahrein Giri F.A.
     </p>
