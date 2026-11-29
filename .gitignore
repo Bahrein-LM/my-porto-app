@@ -1,0 +1,88 @@
+# ==============================================================================
+# Top-Level .gitignore for Executive Full-Stack Platform
+# Frontend: Svelte 5 + Vite | Backend: CodeIgniter 4 | Tools: Node & Composer
+# ==============================================================================
+
+# Node.js & Dependencies
+node_modules/
+**/node_modules/
+package-lock.json.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# PHP & Composer
+vendor/
+**/vendor/
+composer.phar
+composer.lock.backup
+
+# Environment & Sensitive Credentials
+.env
+.env.*
+!.env.example
+*.local
+
+# Frontend Build & Bundler Caches
+dist/
+**/dist/
+dist-ssr/
+**/.vite/
+.svelte-kit/
+
+# CodeIgniter 4 Writable & Runtime Files
+BACKEND/writable/cache/*
+!BACKEND/writable/cache/index.html
+BACKEND/writable/logs/*
+!BACKEND/writable/logs/index.html
+BACKEND/writable/session/*
+!BACKEND/writable/session/index.html
+BACKEND/writable/uploads/*
+!BACKEND/writable/uploads/index.html
+BACKEND/writable/debugbar/*
+!BACKEND/writable/debugbar/index.html
+php_errors.log
+
+# Databases & SQLite Storage
+*.sqlite
+*.sqlite3
+*.db
+BACKEND/writable/*.sqlite
+BACKEND/writable/*.db
+
+# Temporary & Test Files
+*.tmp
+*.temp
+/tests/coverage*
+/phpunit
+BACKEND/phpunit.xml
+FRONTEND/preview.png
+FRONTEND/preview-screenshot.png
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE & Editor Configurations
+.idea/
+*.iml
+*.iws
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.sublime-workspace
+*.sublime-project
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

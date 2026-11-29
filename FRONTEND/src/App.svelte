@@ -1,0 +1,43 @@
+<script>
+  import FloatingNav from './lib/components/FloatingNav.svelte';
+  import Hero from './lib/components/Hero.svelte';
+  import About from './lib/components/About.svelte';
+  import BentoGrid from './lib/components/BentoGrid.svelte';
+  import RecentProjects from './lib/components/RecentProjects.svelte';
+  import Certifications from './lib/components/Certifications.svelte';
+  import Experience from './lib/components/Experience.svelte';
+  import Approach from './lib/components/Approach.svelte';
+  import Footer from './lib/components/Footer.svelte';
+  import { navItems } from './data';
+</script>
+
+<main class="relative bg-[#110303] min-h-screen text-white flex justify-center items-center flex-col mx-auto sm:px-10 px-5 overflow-clip selection:bg-red-900 selection:text-white">
+  <div class="max-w-7xl w-full">
+    <!-- 01. Floating Navigation Bar -->
+    <FloatingNav {navItems} />
+
+    <!-- 02. Hero Section with Spotlights & Grid Mask -->
+    <Hero />
+
+    <!-- 03. About Me Section with 3D Profile Card -->
+    <About />
+
+    <!-- 04. Bento Grid (Skills, Timezone, AI Knowledge & Copy Email) -->
+    <BentoGrid />
+
+    <!-- 05. Recent Projects Showcase -->
+    <RecentProjects />
+
+    <!-- 06. Certification Experiences -->
+    <Certifications />
+
+    <!-- 07. Work Experience Cards with Glowing Borders -->
+    <Experience />
+
+    <!-- 08. 3-Phase Approach Methodology -->
+    <Approach />
+
+    <!-- 09. Footer & Social Contacts -->
+    <Footer />
+  </div>
+</main>
