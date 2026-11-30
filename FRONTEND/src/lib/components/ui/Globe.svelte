@@ -36,7 +36,7 @@
     const initW = containerRef.clientWidth || 600;
     const initH = containerRef.clientHeight || 550;
     const aspect = initW / initH;
-    const camera = new THREE.PerspectiveCamera(50, aspect, 180, 2000);
+    const camera = new THREE.PerspectiveCamera(50, aspect, 10, 2000);
     let cameraZ = calcCameraZ(initW, initH);
     camera.position.z = cameraZ;
 

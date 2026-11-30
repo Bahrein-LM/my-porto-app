@@ -3,12 +3,13 @@
     title = '',
     position = 'right',
     handleClick = () => {},
-    otherClasses = ''
+    otherClasses = '',
+    wrapperClass = 'md:mt-10'
   } = $props();
 </script>
 
 <button
-  class="relative inline-flex h-12 w-full overflow-hidden rounded-lg p-[1px] focus:outline-none md:w-60 md:mt-10 transition-transform active:scale-95 cursor-pointer"
+  class="relative inline-flex h-12 w-full overflow-hidden rounded-lg p-[1px] focus:outline-none md:w-60 {wrapperClass} transition-transform active:scale-95 cursor-pointer"
   onclick={handleClick}
 >
   <span

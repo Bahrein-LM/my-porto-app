@@ -8,10 +8,10 @@
   } = $props();
 </script>
 
-<div class="relative w-full h-[500px] sm:h-[580px] md:h-[620px] lg:h-[700px] xl:h-[760px] flex items-center justify-center">
+<div class="relative w-full h-[420px] sm:h-[500px] md:h-[540px] lg:h-[600px] xl:h-[650px] flex items-center justify-center">
   <!-- Glowing dark-red ambient radial aura centered directly behind globe -->
   <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-    <div class="w-[380px] sm:w-[480px] md:w-[560px] lg:w-[660px] xl:w-[720px] h-[380px] sm:h-[480px] md:h-[560px] lg:h-[660px] xl:h-[720px] rounded-full bg-red-600/25 blur-[140px]"></div>
+    <div class="w-[340px] sm:w-[440px] md:w-[500px] lg:w-[580px] xl:w-[640px] h-[340px] sm:h-[440px] md:h-[500px] lg:h-[580px] xl:h-[640px] rounded-full bg-red-600/25 blur-[130px]"></div>
   </div>
 
   <!-- 3D Interactive Globe Canvas with closest-side radial fade to guarantee zero boundary clipping -->
