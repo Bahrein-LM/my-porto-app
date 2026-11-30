@@ -34,9 +34,12 @@ class Filters extends BaseFilters
 
     public array $globals = [
         'before' => [
+            'invalidchars',
             'cors',
         ],
-        'after' => [],
+        'after' => [
+            'secureheaders',
+        ],
     ];
 
     public array $methods = [];

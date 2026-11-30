@@ -51,17 +51,21 @@ class ApiController extends BaseController
 
     /**
      * GET /api/health
+     * Minimized health payload (no framework, PHP version, or environment leakage)
      */
     public function health(): ResponseInterface
     {
         return $this->response->setJSON([
-            'status'      => 'online',
-            'framework'   => 'CodeIgniter 4.7.6',
-            'php_version' => PHP_VERSION,
-            'environment' => ENVIRONMENT,
-            'timestamp'   => date('Y-m-d H:i:s'),
-            'author'      => 'Senior Full-Stack Architect'
+            'status'    => 'online',
+            'timestamp' => gmdate('c'),
         ]);
+    }
+
+    private function sanitizeInput(string $value, int $maxLength = 255): string
+    {
+        $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value) ?? '';
+        $clean = str_replace(['<', '>'], '', $clean);
+        return mb_substr(trim($clean), 0, $maxLength);
     }
 
     /**
@@ -193,29 +197,40 @@ class ApiController extends BaseController
             $input = $this->request->getPost();
         }
 
-        if (empty($input)) {
+        if (empty($input) || !is_array($input)) {
             return $this->response->setStatusCode(400)->setJSON([
                 'success' => false,
                 'error'   => 'Data request kosong atau format JSON tidak valid.'
             ]);
         }
 
-        // Validasi input
-        $name        = trim($input['name'] ?? '');
-        $email       = trim($input['email'] ?? '');
-        $company     = trim($input['company_or_brand'] ?? '');
-        $clientType  = trim($input['client_type'] ?? 'general');
-        $budgetRange = trim($input['budget_range'] ?? '');
-        $message     = trim($input['message'] ?? '');
+        // Honeypot trap for automated spam bots
+        if (!empty($input['website']) || !empty($input['_hp'])) {
+            return $this->response->setStatusCode(201)->setJSON([
+                'success' => true,
+                'message' => 'Terima kasih atas minat Anda!'
+            ]);
+        }
+
+        // Validasi & sanitasi input ketat (Anti-XSS / Buffer Bloat)
+        $allowedTypes = ['influencer', 'director', 'umkm', 'general'];
+        $rawType      = strtolower($this->sanitizeInput((string) ($input['client_type'] ?? 'general'), 32));
+        $clientType   = in_array($rawType, $allowedTypes, true) ? $rawType : 'general';
+
+        $name        = $this->sanitizeInput((string) ($input['name'] ?? ''), 80);
+        $email       = strtolower($this->sanitizeInput((string) ($input['email'] ?? ''), 120));
+        $company     = $this->sanitizeInput((string) ($input['company_or_brand'] ?? ''), 100);
+        $budgetRange = $this->sanitizeInput((string) ($input['budget_range'] ?? ''), 60);
+        $message     = $this->sanitizeInput((string) ($input['message'] ?? ''), 2000);
 
         $errors = [];
-        if (strlen($name) < 2) {
+        if (mb_strlen($name) < 2) {
             $errors[] = 'Nama wajib diisi minimal 2 karakter.';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Alamat email tidak valid.';
         }
-        if (strlen($message) < 5) {
+        if (mb_strlen($message) < 5) {
             $errors[] = 'Pesan atau kebutuhan proyek wajib diisi minimal 5 karakter.';
         }
 
@@ -238,23 +253,48 @@ class ApiController extends BaseController
                 'data'    => [
                     'lead_id'     => $leadId,
                     'client_type' => $clientType,
-                    'received_at' => date('Y-m-d H:i:s')
+                    'received_at' => gmdate('c')
                 ]
             ]);
         } catch (\Exception $e) {
+            log_message('error', 'Lead creation failed: ' . $e->getMessage());
             return $this->response->setStatusCode(500)->setJSON([
                 'success' => false,
-                'error'   => 'Terjadi kendala pada server basis data: ' . $e->getMessage()
+                'error'   => 'Terjadi kendala internal pada server.'
             ]);
         }
     }
 
     /**
      * GET /api/leads
-     * Untuk inspeksi / dashboard
+     * Dilindungi autentikasi Bearer Token (timing-safe, fail-closed)
      */
     public function getLeads(): ResponseInterface
     {
+        $expectedToken = (string) env('ADMIN_API_TOKEN', '');
+        if (strlen($expectedToken) < 16) {
+            return $this->response->setStatusCode(503)->setJSON([
+                'success' => false,
+                'error'   => 'Admin access is not configured.'
+            ]);
+        }
+
+        $authHeader = $this->request->getHeaderLine('Authorization');
+        if (!str_starts_with($authHeader, 'Bearer ')) {
+            return $this->response->setStatusCode(401)->setJSON([
+                'success' => false,
+                'error'   => 'Unauthorized.'
+            ]);
+        }
+
+        $providedToken = trim(substr($authHeader, 7));
+        if (!hash_equals(hash('sha256', $expectedToken), hash('sha256', $providedToken))) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'error'   => 'Forbidden.'
+            ]);
+        }
+
         try {
             $pdo = $this->getPdo();
             $stmt = $pdo->query("SELECT id, name, email, company_or_brand, client_type, budget_range, message, status, created_at FROM leads ORDER BY id DESC LIMIT 50");
@@ -266,9 +306,10 @@ class ApiController extends BaseController
                 'data'    => $leads
             ]);
         } catch (\Exception $e) {
+            log_message('error', 'Failed loading leads: ' . $e->getMessage());
             return $this->response->setStatusCode(500)->setJSON([
                 'success' => false,
-                'error'   => $e->getMessage()
+                'error'   => 'Terjadi kendala internal pada server.'
             ]);
         }
     }

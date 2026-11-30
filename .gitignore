@@ -86,3 +86,9 @@ $RECYCLE.BIN/
 *.njsproj
 *.sln
 *.sw?
+
+# Vercel Deployment & Local CLI State
+.vercel
+.vercel/
+.env.vercel
+.env.production.local

@@ -1,0 +1,31 @@
+# Exclude CodeIgniter 4 Backend, SQLite DBs, and local credentials from Vercel bundle
+BACKEND/
+*.env
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.db
+
+# Exclude local dev scripts, AI agent specs, and documentation
+scripts/
+AGENTS/
+REFERENSI_AGENTS/
+README.md
+
+# Exclude dependencies & build caches (Vercel builds clean inside cloud)
+node_modules/
+**/node_modules/
+FRONTEND/dist/
+**/.vite/
+.svelte-kit/
+
+# Exclude VCS, IDE, logs, and screenshots
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log
+*.png
+*.tmp
+*.temp
