@@ -26,6 +26,8 @@ FRONTEND/dist/
 .vscode/
 .idea/
 *.log
-*.png
+FRONTEND/preview.png
+FRONTEND/preview-screenshot.png
+Screenshot*.png
 *.tmp
 *.temp

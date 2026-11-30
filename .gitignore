@@ -92,3 +92,6 @@ $RECYCLE.BIN/
 .vercel/
 .env.vercel
 .env.production.local
+
+.vercel
+.env*
