@@ -22,15 +22,15 @@
     // Scene
     const scene = new THREE.Scene();
 
-    // Dynamic camera distance calculator: scaled for a prominent, large 3D globe with zero viewport clipping
+    // Dynamic camera distance calculator: provides ample headroom so all arcs & atmosphere stay 100% inside canvas
     function calcCameraZ(w, h) {
       const vFovRad = (50 / 2) * (Math.PI / 180);
       const aspect = w / h || 1;
-      const targetDimension = 245; // Perfectly sized for radius 100 + atmosphere halo (diameter ~224)
+      const targetDimension = 276; // Headroom for globe radius 100 + atmosphere + flying arc curves
       const required = aspect < 1
         ? (targetDimension / 2) / (Math.tan(vFovRad) * aspect)
         : (targetDimension / 2) / Math.tan(vFovRad);
-      return Math.max(265, Math.round(required));
+      return Math.max(296, Math.round(required));
     }
 
     const initW = containerRef.clientWidth || 600;
@@ -95,21 +95,32 @@
       .atmosphereAltitude(globeConfig.atmosphereAltitude ?? 0.12)
       .hexPolygonColor(() => globeConfig.polygonColor || 'rgba(255, 125, 125, 0.92)');
 
-    // Animated Flying Arcs: Bright, continuous glowing trails streaming country-to-country
-    const arcsData = data;
+    // Dual-Layer Arcs:
+    // 1) Persistent faint crimson track connecting Point A -> Point B (never vanishes mid-flight)
+    // 2) Luminous animated trail beam gliding smoothly end-to-end along the exact same curve
+    const baseTrackArcs = data.map((d) => ({ ...d, isBaseTrack: true }));
+    const pulseTrailArcs = data.map((d) => ({ ...d, isBaseTrack: false }));
+    const combinedArcs = [...baseTrackArcs, ...pulseTrailArcs];
+
     globe
-      .arcsData(arcsData)
+      .arcsData(combinedArcs)
       .arcStartLat((d) => d.startLat * 1)
       .arcStartLng((d) => d.startLng * 1)
       .arcEndLat((d) => d.endLat * 1)
       .arcEndLng((d) => d.endLng * 1)
-      .arcColor((e) => [e.color || '#ff2a5f', '#ffffff'])
+      .arcColor((e) =>
+        e.isBaseTrack
+          ? 'rgba(239, 68, 68, 0.28)'
+          : [e.color || '#ff2a5f', '#ffffff']
+      )
       .arcAltitude((e) => e.arcAlt * 1)
-      .arcStroke(0.65)
-      .arcDashLength(globeConfig.arcLength ?? 0.85)
-      .arcDashInitialGap(0)
-      .arcDashGap(0.35)
-      .arcDashAnimateTime(() => (prefersReducedMotion ? 4000 : (globeConfig.arcTime ?? 1600)));
+      .arcStroke((e) => (e.isBaseTrack ? 0.26 : 0.68))
+      .arcDashLength((e) => (e.isBaseTrack ? 1.0 : 0.58))
+      .arcDashInitialGap((e) => (e.isBaseTrack ? 0 : (e.order % 5) * 0.25))
+      .arcDashGap((e) => (e.isBaseTrack ? 0 : 1.15))
+      .arcDashAnimateTime((e) =>
+        e.isBaseTrack ? 0 : (prefersReducedMotion ? 4500 : (globeConfig.arcTime ?? 2200))
+      );
 
     // Curated Premier Sonar Hubs: Sharp, clean laser pinpoints (no non-sonar clutter)
     globe

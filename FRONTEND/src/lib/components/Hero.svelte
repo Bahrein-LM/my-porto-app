@@ -1,27 +1,24 @@
 <script>
-  import Spotlight from './Spotlight.svelte';
+  import FogBackground from './ui/FogBackground.svelte';
   import MagicButton from './MagicButton.svelte';
   import GlobeDemo from './GlobeDemo.svelte';
 </script>
 
-<div class="relative w-full flex items-center justify-center pt-20 sm:pt-24 lg:pt-24 pb-8 sm:pb-12 overflow-hidden" id="hero">
-  <!-- 01. Full-Bleed Ambient Lighting System (100% Seamless, Zero Dividing Lines) -->
-  <div class="absolute inset-0 pointer-events-none">
-    <!-- Ambient Red Glow on Left (Title side) -->
-    <div class="absolute -top-10 left-0 w-[55vw] h-[85vh] bg-[radial-gradient(ellipse_at_25%_45%,rgba(220,38,38,0.18),transparent_70%)]"></div>
+<div class="relative w-full min-h-[92vh] lg:min-h-screen flex items-start justify-center pt-20 sm:pt-24 pb-20 sm:pb-28 overflow-hidden bg-[#080101]" id="hero">
+  <!-- 01. Animated Volumetric Moving Fog Background (Dark-Red & Black Theme) -->
+  <FogBackground
+    highlightColor="#dc2626"
+    midtoneColor="#7f1d1d"
+    lowlightColor="#2b0303"
+    baseColor="#080101"
+    speed={1.15}
+    zoom={1.15}
+    blurFactor={0.62}
+    mouseControls={true}
+  />
 
-    <!-- Ambient Ruby Glow on Right (Globe side) -->
-    <div class="absolute -top-10 right-0 w-[55vw] h-[85vh] bg-[radial-gradient(ellipse_at_75%_50%,rgba(239,68,68,0.22),transparent_70%)]"></div>
-
-    <!-- Top Center Horizon Glow -->
-    <div class="absolute top-0 inset-x-0 h-[45vh] bg-[radial-gradient(ellipse_at_50%_0%,rgba(185,28,28,0.14),transparent_75%)]"></div>
-
-    <!-- Soft Diffused Overhead Spotlight -->
-    <Spotlight className="-top-40 left-0 md:left-10 h-screen w-screen" fill="#ef4444" />
-  </div>
-
-  <!-- 02. Full-Width Background Grid Pattern with Seamless Vignette Mask -->
-  <div class="absolute inset-0 w-full h-full bg-grid-pattern pointer-events-none opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]"></div>
+  <!-- Soft long bottom transition veil so fog melts invisibly into lower sections -->
+  <div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#080101] via-[#080101]/70 to-transparent pointer-events-none z-[1]"></div>
 
   <!-- 03. Responsive Hero Content Stage (Side-by-side on md+, positioned comfortably above the fold) -->
   <div class="max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-12 xl:px-16 relative z-10">

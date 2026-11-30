@@ -8,16 +8,30 @@
   } = $props();
 </script>
 
-<div class="relative w-full h-[420px] sm:h-[500px] md:h-[540px] lg:h-[600px] xl:h-[650px] flex items-center justify-center">
-  <!-- Glowing dark-red ambient radial aura centered directly behind globe -->
+<div
+  class="relative w-full h-[420px] sm:h-[500px] md:h-[540px] lg:h-[600px] xl:h-[650px] flex items-center justify-center"
+  style="container-type: size;"
+>
+  <!-- Layered Dark-Red Glowing Shadow hugging the 3D Globe perimeter (scales dynamically with sphere via cqmin) -->
   <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-    <div class="w-[340px] sm:w-[440px] md:w-[500px] lg:w-[580px] xl:w-[640px] h-[340px] sm:h-[440px] md:h-[500px] lg:h-[580px] xl:h-[640px] rounded-full bg-red-600/25 blur-[130px]"></div>
+    <!-- Wide Soft Dark-Red Outer Glow Shadow -->
+    <div
+      class="rounded-full blur-[38px]"
+      style="width: 96cqmin; height: 96cqmin; background: radial-gradient(circle at center, rgba(153, 27, 27, 0.44) 40%, rgba(127, 29, 29, 0.26) 68%, rgba(8, 1, 1, 0) 92%);"
+    ></div>
+  </div>
+  <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+    <!-- Tight Dark-Red Rim Glow Shadow directly hugging sphere edge (~72.5cqmin diameter) -->
+    <div
+      class="rounded-full blur-[16px]"
+      style="width: 80cqmin; height: 80cqmin; background: radial-gradient(circle at center, rgba(40, 2, 2, 0.25) 54%, rgba(220, 38, 38, 0.56) 76%, rgba(153, 27, 27, 0.34) 90%, rgba(8, 1, 1, 0) 100%);"
+    ></div>
   </div>
 
-  <!-- 3D Interactive Globe Canvas with closest-side radial fade to guarantee zero boundary clipping -->
+  <!-- 3D Interactive Globe Canvas: 100% opaque across globe + arc peaks (up to 90%), soft outer feather -->
   <div
     class="w-full h-full relative z-10 flex items-center justify-center"
-    style="-webkit-mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 58%, rgba(0,0,0,0.7) 78%, rgba(0,0,0,0) 97%); mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 58%, rgba(0,0,0,0.7) 78%, rgba(0,0,0,0) 97%);"
+    style="-webkit-mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 88%, rgba(0,0,0,0.65) 95%, rgba(0,0,0,0) 99.5%); mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 88%, rgba(0,0,0,0.65) 95%, rgba(0,0,0,0) 99.5%);"
   >
     <Globe {globeConfig} {data} />
   </div>
