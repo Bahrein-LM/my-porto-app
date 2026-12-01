@@ -1,6 +1,7 @@
 <script>
   import { gridItems } from '../../data';
   import MagicButton from './MagicButton.svelte';
+  import { motionText, motionTextGroup } from '../utils/motion.js';
 
   let copied = $state(false);
 
@@ -41,7 +42,7 @@
 
         <!-- Card Content Body -->
         <div class="relative z-10 flex flex-col justify-between h-full p-6 md:p-8 {item.titleClassName}">
-          <div>
+          <div use:motionText={{ y: 14 }}>
             {#if item.description}
               <div class="font-mono text-xs uppercase tracking-wider text-red-300/80 mb-2">
                 {item.description}
@@ -55,7 +56,7 @@
 
           <!-- Card 2: Flexible Time Zone / Radar -->
           {#if item.id === 2}
-            <div class="mt-6 flex items-center gap-3 p-3.5 rounded-xl bg-black/40 border border-red-900/40 w-fit backdrop-blur-md">
+            <div use:motionText={{ y: 12, delay: 0.08 }} class="mt-6 flex items-center gap-3 p-3.5 rounded-xl bg-black/40 border border-red-900/40 w-fit backdrop-blur-md">
               <span class="relative flex h-3 w-3">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
@@ -66,17 +67,17 @@
 
           <!-- Card 3: Tech Stack Badges -->
           {#if item.id === 3}
-            <div class="mt-6 grid grid-cols-2 gap-2 max-w-xs">
+            <div use:motionTextGroup={{ selector: '.bento-tech-badge', staggerDelay: 0.04, startDelay: 0.06 }} class="mt-6 grid grid-cols-2 gap-2 max-w-xs">
               <div class="flex flex-col gap-2">
                 {#each ['Svelte 5', 'TypeScript', 'Next.js', 'React'] as tech}
-                  <span class="py-1.5 px-3 text-xs font-mono rounded-lg text-center bg-[#1c0404] border border-red-900/40 text-red-200">
+                  <span class="bento-tech-badge py-1.5 px-3 text-xs font-mono rounded-lg text-center bg-[#1c0404] border border-red-900/40 text-red-200">
                     {tech}
                   </span>
                 {/each}
               </div>
               <div class="flex flex-col gap-2">
                 {#each ['CodeIgniter 4', 'PHP 8.4', 'Tailwind', 'SQLite'] as tech}
-                  <span class="py-1.5 px-3 text-xs font-mono rounded-lg text-center bg-[#1c0404] border border-red-900/40 text-red-200">
+                  <span class="bento-tech-badge py-1.5 px-3 text-xs font-mono rounded-lg text-center bg-[#1c0404] border border-red-900/40 text-red-200">
                     {tech}
                   </span>
                 {/each}
@@ -86,7 +87,7 @@
 
           <!-- Card 6: Copy Email CTA -->
           {#if item.id === 6}
-            <div class="mt-6 flex flex-col items-center justify-center">
+            <div use:motionText={{ y: 14, delay: 0.08 }} class="mt-6 flex flex-col items-center justify-center">
               <MagicButton
                 title={copied ? "Email Copied! ✓" : "Copy my email"}
                 position="left"

@@ -1,4 +1,6 @@
 <script>
+  import { motionButton } from '../utils/motion.js';
+
   let {
     title = '',
     position = 'right',
@@ -9,7 +11,8 @@
 </script>
 
 <button
-  class="relative inline-flex h-12 w-full overflow-hidden rounded-lg p-[1px] focus:outline-none md:w-60 {wrapperClass} transition-transform active:scale-95 cursor-pointer"
+  use:motionButton={{ hoverScale: 1.035, hoverY: -2, tapScale: 0.95 }}
+  class="relative inline-flex h-12 w-full overflow-hidden rounded-lg p-[1px] focus:outline-none md:w-60 {wrapperClass} cursor-pointer"
   onclick={handleClick}
 >
   <span

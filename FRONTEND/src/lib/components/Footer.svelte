@@ -1,6 +1,7 @@
 <script>
   import MagicButton from './MagicButton.svelte';
   import { socialMedia } from '../../data';
+  import { motionText, motionButton } from '../utils/motion.js';
 </script>
 
 <footer class="w-full min-h-[75vh] flex flex-col justify-between pt-28 sm:pt-36 lg:pt-40 pb-8 sm:pb-10 relative overflow-hidden" id="contact">
@@ -10,16 +11,18 @@
   </div>
 
   <div class="flex flex-col items-center text-center max-w-3xl mx-auto relative z-10 px-4 my-auto">
-    <h1 class="heading text-white max-w-2xl leading-tight">
+    <h1 use:motionText={{ y: 22 }} class="heading text-white max-w-2xl leading-tight">
       Ready to take <span class="text-red-600">your</span> digital presence to the next level?
     </h1>
-    <p class="text-red-300 md:mt-8 my-5 text-center text-sm md:text-base max-w-lg">
+    <p use:motionText={{ y: 16, delay: 0.08 }} class="text-red-300 md:mt-8 my-5 text-center text-sm md:text-base max-w-lg">
       Reach out to me today and let&apos;s discuss how I can help you achieve your goals.
     </p>
 
-    <a href="mailto:bahrein.giri@gmail.com" class="inline-block mt-4">
-      <MagicButton title="Let's get in touch" position="right" />
-    </a>
+    <div use:motionText={{ y: 14, delay: 0.14 }}>
+      <a href="mailto:bahrein.giri@gmail.com" class="inline-block mt-4">
+        <MagicButton title="Let's get in touch" position="right" />
+      </a>
+    </div>
   </div>
 
   <!-- Bottom Bar: Copyright & Socials (Full width matching 1440px container, cleanly positioned at bottom) -->
@@ -31,11 +34,12 @@
     <div class="flex items-center gap-4">
       {#each socialMedia as profile}
         <a
+          use:motionButton={{ hoverScale: 1.12, hoverY: -2, tapScale: 0.92 }}
           href={profile.link}
           target="_blank"
           rel="noopener noreferrer"
           title={profile.title}
-          class="w-10 h-10 flex justify-center items-center backdrop-blur-md bg-red-950/70 hover:bg-red-900 rounded-xl border border-red-800/60 shadow-lg shadow-red-950/50 hover:scale-110 transition-all duration-200"
+          class="w-10 h-10 flex justify-center items-center backdrop-blur-md bg-red-950/70 hover:bg-red-900 rounded-xl border border-red-800/60 shadow-lg shadow-red-950/50 transition-colors duration-200"
         >
           <img src={profile.img} alt={profile.title} loading="lazy" decoding="async" class="w-5 h-5 object-contain" />
         </a>

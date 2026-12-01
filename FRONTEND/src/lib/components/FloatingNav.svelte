@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { Volume2, VolumeX } from 'lucide-svelte';
   import { initSfxUnlock, playHoverSfx, playClickSfx, setSfxEnabled } from '../utils/sfx';
+  import { motionButton } from '../utils/motion.js';
 
   let { navItems = [] } = $props();
 
@@ -170,12 +171,13 @@
       {@const isHighlighted = hoveredIndex === index || (hoveredIndex === null && activeIndex === index)}
       <a
         bind:this={linkRefs[index]}
+        use:motionButton={{ hoverScale: 1.06, hoverY: -1.5, tapScale: 0.94 }}
         href={item.link}
         role="menuitem"
         onmouseenter={() => handleHover(index)}
         onfocus={() => handleHover(index)}
         onclick={() => handleNavClick(index)}
-        class="relative z-10 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs md:text-sm font-medium whitespace-nowrap select-none cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 hover:scale-105 active:scale-95 motion-reduce:transition-colors motion-reduce:transform-none {isHighlighted ? 'text-white drop-shadow-[0_0_10px_rgba(239,68,68,0.85)]' : 'text-neutral-400 hover:text-red-100'}"
+        class="relative z-10 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs md:text-sm font-medium whitespace-nowrap select-none cursor-pointer transition-colors duration-300 motion-reduce:transition-colors {isHighlighted ? 'text-white drop-shadow-[0_0_10px_rgba(239,68,68,0.85)]' : 'text-neutral-400 hover:text-red-100'}"
       >
         {item.name}
       </a>
@@ -187,11 +189,12 @@
     <!-- Hover SFX Toggle Button -->
     <button
       type="button"
+      use:motionButton={{ hoverScale: 1.1, hoverY: -1, tapScale: 0.9 }}
       onclick={toggleSound}
       onmouseenter={() => playHoverSfx(navItems.length)}
       aria-label={sfxOn ? 'Mute navbar sound effects' : 'Enable navbar sound effects'}
       title={sfxOn ? 'SFX On (Click to Mute)' : 'SFX Muted (Click to Enable)'}
-      class="relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 border transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 active:scale-90 cursor-pointer motion-reduce:transition-none {sfxOn ? 'bg-red-950/80 border-red-500/45 text-red-300 hover:text-white hover:border-red-400 shadow-[0_0_14px_rgba(239,68,68,0.3)]' : 'bg-black/70 border-white/10 text-neutral-500 hover:text-neutral-300 hover:border-red-900/50'}"
+      class="relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 border transition-colors duration-300 cursor-pointer {sfxOn ? 'bg-red-950/80 border-red-500/45 text-red-300 hover:text-white hover:border-red-400 shadow-[0_0_14px_rgba(239,68,68,0.3)]' : 'bg-black/70 border-white/10 text-neutral-500 hover:text-neutral-300 hover:border-red-900/50'}"
     >
       {#if sfxOn}
         <Volume2 class="w-3.5 h-3.5 sm:w-4 sm:h-4" />

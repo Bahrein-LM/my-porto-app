@@ -1,9 +1,10 @@
 <script>
+  import { motionText, motionTextGroup } from '../utils/motion.js';
   const words = "I'm Bahrein Giri Fillahi A'rof, a full‑stack developer in Malang, Indonesia. I specialize in crafting beautiful, responsive front-ends and connecting them to real‑time back‑end systems. If you'd like to build something together, let's connect.";
 </script>
 
 <section class="py-20 w-full" id="aboutme">
-  <h1 class="heading text-white mb-12">
+  <h1 use:motionText={{ y: 20 }} class="heading text-white mb-12">
     About <span class="text-red-600">Me</span>
   </h1>
 
@@ -24,21 +25,21 @@
 
       <!-- Bio / Description -->
       <div class="flex flex-col justify-center text-left lg:pr-10">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-800/40 text-red-300 text-xs font-semibold mb-4 w-fit">
+        <div use:motionText={{ y: 12, delay: 0.05 }} class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-800/40 text-red-300 text-xs font-semibold mb-4 w-fit">
           <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
           BASED IN MALANG, INDONESIA
         </div>
-        <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">
+        <h2 use:motionText={{ y: 16, delay: 0.1 }} class="text-2xl md:text-3xl font-bold text-white mb-4">
           Full‑Stack Developer & Interface Craftsman
         </h2>
-        <p class="text-slate-300 text-base md:text-lg leading-relaxed mb-6 font-light">
+        <p use:motionText={{ y: 16, delay: 0.16 }} class="text-slate-300 text-base md:text-lg leading-relaxed mb-6 font-light">
           {words}
         </p>
-        <div class="flex flex-wrap gap-3">
-          <span class="px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">TypeScript / Svelte</span>
-          <span class="px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">React / Next.js</span>
-          <span class="px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">PHP / CodeIgniter 4</span>
-          <span class="px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">Tailwind CSS</span>
+        <div use:motionTextGroup={{ selector: '.about-chip', staggerDelay: 0.05, startDelay: 0.2 }} class="flex flex-wrap gap-3">
+          <span class="about-chip px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">TypeScript / Svelte</span>
+          <span class="about-chip px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">React / Next.js</span>
+          <span class="about-chip px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">PHP / CodeIgniter 4</span>
+          <span class="about-chip px-3.5 py-1.5 rounded-lg bg-[#280909] border border-red-900/40 text-xs font-mono text-red-200">Tailwind CSS</span>
         </div>
       </div>
     </div>

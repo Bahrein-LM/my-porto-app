@@ -1,4 +1,5 @@
 <script>
+  import { motionText, motionButton } from '../utils/motion.js';
   const phases = [
     {
       order: "Phase 1",
@@ -25,10 +26,10 @@
 </script>
 
 <section class="w-full py-20" id="approach">
-  <h1 class="heading text-white mb-4">
+  <h1 use:motionText={{ y: 20 }} class="heading text-white mb-4">
     My <span class="text-red-600">approach</span>
   </h1>
-  <p class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
+  <p use:motionText={{ y: 16, delay: 0.08 }} class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
     A disciplined 3-phase methodology ensuring strategic alignment, transparent progress, and bulletproof deployment.
   </p>
 
@@ -45,7 +46,7 @@
 
         <!-- Phase Badge Button (Default View) -->
         <div class="transition-all duration-300 group-hover/card:-translate-y-4 group-hover/card:opacity-0 absolute">
-          <button class="relative inline-flex h-14 overflow-hidden rounded-full p-[1px] focus:outline-none">
+          <button use:motionButton={{ hoverScale: 1.05, hoverY: -2, tapScale: 0.95 }} class="relative inline-flex h-14 overflow-hidden rounded-full p-[1px] focus:outline-none">
             <span class="absolute inset-[-150%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#FFCBCB_0%,#B23939_50%,#FFCBCB_100%)]"></span>
             <span class="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-2 text-white text-xl font-bold font-mono">
               {phase.order}

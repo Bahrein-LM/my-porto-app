@@ -1,12 +1,13 @@
 <script>
   import { projects } from '../../data';
+  import { motionText, motionButton } from '../utils/motion.js';
 </script>
 
 <section class="py-20 w-full" id="projects">
-  <h1 class="heading text-white mb-4">
+  <h1 use:motionText={{ y: 20 }} class="heading text-white mb-4">
     A small selection of recent <span class="text-red-600">projects</span>
   </h1>
-  <p class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
+  <p use:motionText={{ y: 16, delay: 0.08 }} class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
     Exploration of interactive 3D web apps, high-concurrency SaaS platforms, and animated showcase sites.
   </p>
 
@@ -34,7 +35,7 @@
         </div>
 
         <!-- Project Details -->
-        <div>
+        <div use:motionText={{ y: 14, delay: 0.06 }}>
           <h2 class="text-xl md:text-2xl font-bold text-white mb-3 line-clamp-1 group-hover:text-red-400 transition-colors">
             {project.title}
           </h2>
@@ -57,6 +58,7 @@
           </div>
 
           <a
+            use:motionButton={{ hoverScale: 1.05, hoverY: -1, tapScale: 0.95 }}
             href={project.link || "https://github.com/Bahrein-LM"}
             target="_blank"
             rel="noopener noreferrer"

@@ -1,5 +1,6 @@
 <script>
   import { certifications } from '../../data';
+  import { motionText, motionButton } from '../utils/motion.js';
 
   let selectedCert = $state(null);
 
@@ -31,10 +32,10 @@
 </script>
 
 <section class="py-20 w-full" id="certifications">
-  <h1 class="heading text-white mb-4">
+  <h1 use:motionText={{ y: 20 }} class="heading text-white mb-4">
     My <span class="text-red-600">Certification</span> Experiences
   </h1>
-  <p class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
+  <p use:motionText={{ y: 16, delay: 0.08 }} class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
     Verified credentials in modern frontend engineering, backend architecture, and AI integration.
   </p>
 
@@ -67,13 +68,15 @@
           </div>
         </div>
 
-        <h3 class="font-bold text-lg text-white mb-1 group-hover:text-red-400 transition-colors">
-          {cert.name}
-        </h3>
-        <p class="text-xs font-mono text-red-400 mb-2">{cert.designation}</p>
-        <p class="text-slate-400 text-xs md:text-sm font-light leading-relaxed">
-          {cert.description}
-        </p>
+        <div use:motionText={{ y: 14, delay: 0.06 }}>
+          <h3 class="font-bold text-lg text-white mb-1 group-hover:text-red-400 transition-colors">
+            {cert.name}
+          </h3>
+          <p class="text-xs font-mono text-red-400 mb-2">{cert.designation}</p>
+          <p class="text-slate-400 text-xs md:text-sm font-light leading-relaxed">
+            {cert.description}
+          </p>
+        </div>
       </div>
     {/each}
   </div>
@@ -89,10 +92,12 @@
       onkeydown={handleModalKeydown}
     >
       <div
+        use:motionText={{ immediate: true, y: 18, duration: 0.35 }}
         class="relative max-w-4xl w-full bg-[#1c0404] border border-red-800/60 rounded-2xl p-4 overflow-hidden shadow-2xl"
       >
         <button
           type="button"
+          use:motionButton={{ hoverScale: 1.08, hoverY: 0, tapScale: 0.92 }}
           aria-label="Tutup pratinjau sertifikat"
           class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/80 text-white flex items-center justify-center border border-white/20 hover:bg-red-600 transition-colors cursor-pointer"
           onclick={closeCert}
