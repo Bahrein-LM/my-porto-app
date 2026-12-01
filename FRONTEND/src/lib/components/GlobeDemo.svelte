@@ -6,11 +6,26 @@
     globeConfig = darkRedGlobeConfig,
     data = sampleArcs
   } = $props();
+
+  let globeStageRef = $state(null);
+
+  function handleEntranceFrame(scale, opacity) {
+    if (!globeStageRef) return;
+    if (scale >= 1 && opacity >= 1) {
+      globeStageRef.style.opacity = '1';
+      globeStageRef.style.transform = 'none';
+      globeStageRef.style.willChange = 'auto';
+    } else {
+      globeStageRef.style.opacity = opacity.toFixed(3);
+      globeStageRef.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+  }
 </script>
 
 <div
-  class="relative w-full h-[420px] sm:h-[500px] md:h-[540px] lg:h-[600px] xl:h-[650px] flex items-center justify-center"
-  style="container-type: size;"
+  bind:this={globeStageRef}
+  class="relative w-full h-[420px] sm:h-[500px] md:h-[540px] lg:h-[600px] xl:h-[650px] flex items-center justify-center will-change-transform"
+  style="container-type: size; opacity: 0; transform: scale(0.14);"
 >
   <!-- Layered Dark-Red Glowing Shadow hugging the 3D Globe perimeter (scales dynamically with sphere via cqmin) -->
   <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
@@ -33,6 +48,6 @@
     class="w-full h-full relative z-10 flex items-center justify-center"
     style="-webkit-mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 88%, rgba(0,0,0,0.65) 95%, rgba(0,0,0,0) 99.5%); mask-image: radial-gradient(circle closest-side at center, rgba(0,0,0,1) 88%, rgba(0,0,0,0.65) 95%, rgba(0,0,0,0) 99.5%);"
   >
-    <Globe {globeConfig} {data} />
+    <Globe {globeConfig} {data} onEntranceFrame={handleEntranceFrame} />
   </div>
 </div>

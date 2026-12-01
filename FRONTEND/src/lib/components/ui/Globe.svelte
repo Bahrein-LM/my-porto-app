@@ -8,7 +8,8 @@
 
   let {
     globeConfig = darkRedGlobeConfig,
-    data = []
+    data = [],
+    onEntranceFrame = () => {}
   } = $props();
 
   let containerRef = $state(null);
@@ -74,8 +75,11 @@
     pointLight.position.set(-150, 400, 250);
     scene.add(pointLight);
 
-    // ThreeGlobe Instance
-    const globe = new ThreeGlobe();
+    // ThreeGlobe Instance (disable wall-clock internal animateIn tween; entrance is driven smoothly after first warm frame)
+    const globe = new ThreeGlobe({
+      waitForGlobeReady: false,
+      animateIn: false
+    });
     scene.add(globe);
 
     // Configure globe material
@@ -167,37 +171,79 @@
 
     // Animation Loop (strictly paused when scrolled offscreen or tab hidden)
     let animationFrameId = null;
-    const animate = () => {
+    let lastTime = null;
+    let entranceElapsed = prefersReducedMotion ? 1 : 0;
+    let entranceDone = prefersReducedMotion;
+    const ENTRANCE_DURATION = 1.0;
+
+    if (prefersReducedMotion) {
+      onEntranceFrame(1, 1);
+    }
+
+    const animate = (now) => {
       if (!isInViewport || !isTabVisible) {
         animationFrameId = null;
+        lastTime = null;
         return;
       }
+
+      if (lastTime === null) {
+        lastTime = now;
+      }
+      // Clamp frame dt <= 32ms so startup/shader stalls never skip the scale-up entrance frames
+      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.012), 0.032);
+      lastTime = now;
+
+      if (!entranceDone) {
+        entranceElapsed = Math.min(ENTRANCE_DURATION, entranceElapsed + dt);
+        const progress = entranceElapsed / ENTRANCE_DURATION;
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const curScale = 0.14 + 0.86 * eased;
+        const curOpacity = Math.min(1, progress * 2.5);
+        onEntranceFrame(curScale, curOpacity);
+        if (entranceElapsed >= ENTRANCE_DURATION) {
+          entranceDone = true;
+        }
+      }
+
       controls.update();
       renderer.render(scene, camera);
       animationFrameId = requestAnimationFrame(animate);
     };
 
     let resumeTimer = null;
+    let readyRaf1 = null;
+    let readyRaf2 = null;
+    let destroyed = false;
+
     const syncActivity = (stagger = false) => {
       if (resumeTimer !== null) {
         clearTimeout(resumeTimer);
         resumeTimer = null;
       }
       const shouldRun = isInViewport && isTabVisible;
+      if (shouldRun) {
+        globe.resumeAnimation?.();
+      } else {
+        globe.pauseAnimation?.();
+      }
       if (shouldRun && animationFrameId === null) {
         if (stagger) {
           resumeTimer = setTimeout(() => {
             resumeTimer = null;
-            if (isInViewport && isTabVisible && animationFrameId === null) {
+            if (isInViewport && isTabVisible && animationFrameId === null && !destroyed) {
+              lastTime = null;
               animationFrameId = requestAnimationFrame(animate);
             }
           }, 60);
         } else {
+          lastTime = null;
           animationFrameId = requestAnimationFrame(animate);
         }
       } else if (!shouldRun && animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
+        lastTime = null;
       }
     };
 
@@ -216,9 +262,16 @@
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Render initial frame and start loop if visible
-    renderer.render(scene, camera);
-    syncActivity(false);
+    // Wait for ThreeGlobe Kapsule mesh digest + initial WebGL shader compilation frame before starting scale-up
+    readyRaf1 = requestAnimationFrame(() => {
+      if (destroyed) return;
+      renderer.render(scene, camera);
+      readyRaf2 = requestAnimationFrame(() => {
+        if (destroyed) return;
+        renderer.render(scene, camera);
+        syncActivity(false);
+      });
+    });
 
     // Resize observer
     const resizeObserver = new ResizeObserver((entries) => {
@@ -239,12 +292,16 @@
 
     // Cleanup on destroy
     return () => {
+      destroyed = true;
+      if (readyRaf1 !== null) cancelAnimationFrame(readyRaf1);
+      if (readyRaf2 !== null) cancelAnimationFrame(readyRaf2);
       if (resumeTimer !== null) clearTimeout(resumeTimer);
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
       clearInterval(ringInterval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
+      globe._destructor?.();
       controls.dispose();
       renderer.dispose();
       if (renderer.domElement && renderer.domElement.parentNode) {

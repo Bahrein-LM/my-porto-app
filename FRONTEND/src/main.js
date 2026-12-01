@@ -1,5 +1,10 @@
 import { mount } from 'svelte'
 import { inject } from '@vercel/analytics'
+import '@fontsource/orbitron/latin-700.css'
+import '@fontsource/orbitron/latin-900.css'
+import '@fontsource/nosifer/latin-400.css'
+import '@fontsource/creepster/latin-400.css'
+import '@fontsource/butcherman/latin-400.css'
 import './app.css'
 import App from './App.svelte'
 

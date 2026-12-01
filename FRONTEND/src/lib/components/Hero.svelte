@@ -1,8 +1,152 @@
 <script>
+  import { onMount } from 'svelte';
+  import { animate, hover } from 'motion';
   import FogBackground from './ui/FogBackground.svelte';
   import MagicButton from './MagicButton.svelte';
   import GlobeDemo from './GlobeDemo.svelte';
   import { motionText, motionTextGroup } from '../utils/motion.js';
+
+  const ROBOTIC_FONT = "'Orbitron', system-ui, sans-serif";
+  // 3 upright Horror fonts + 3 upside-down (180deg inverted) Horror fonts, tightly locked in-place (~510ms total fast burst)
+  const HORROR_STEPS = [
+    {
+      font: "'Nosifer', cursive",
+      weight: '400',
+      color: '#ef4444',
+      shadow: '0 0 22px rgba(220, 38, 38, 0.88)',
+      rotate: 0,
+    },
+    {
+      font: "'Creepster', cursive",
+      weight: '400',
+      color: '#fb7185',
+      shadow: '0 0 24px rgba(244, 63, 94, 0.92)',
+      rotate: 180,
+    },
+    {
+      font: "'Butcherman', cursive",
+      weight: '400',
+      color: '#dc2626',
+      shadow: '0 0 26px rgba(185, 28, 28, 0.96)',
+      rotate: 0,
+    },
+    {
+      font: "'Nosifer', cursive",
+      weight: '400',
+      color: '#f87171',
+      shadow: '0 0 22px rgba(220, 38, 38, 0.9)',
+      rotate: 180,
+    },
+    {
+      font: "'Creepster', cursive",
+      weight: '400',
+      color: '#ef4444',
+      shadow: '0 0 24px rgba(244, 63, 94, 0.9)',
+      rotate: 0,
+    },
+    {
+      font: "'Butcherman', cursive",
+      weight: '400',
+      color: '#dc2626',
+      shadow: '0 0 26px rgba(185, 28, 28, 0.95)',
+      rotate: 180,
+    },
+  ];
+  const STEP_DURATION_MS = 85; // 6 rapid flashes x 85ms = ~510ms (~0.5s faster return to Robotic font)
+
+  const line1Words = ['Transforming', 'Ideas', '&', 'Dreams'];
+  const line2Words = ['Into', 'Reality'];
+
+  function motionWordMorph(node, { isAccent = false } = {}) {
+    if (!node || typeof window === 'undefined') return {};
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return {};
+
+    const anchor = node.querySelector('.hero-word-anchor');
+    const target = node.querySelector('.hero-word-visual') || node;
+    let isPlaying = false;
+    let timers = [];
+    let activeAnim = null;
+
+    const clearTimers = () => {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    };
+
+    const resetToRobotic = () => {
+      target.style.fontFamily = ROBOTIC_FONT;
+      target.style.fontWeight = '900';
+      target.style.color = '';
+      target.style.webkitTextFillColor = '';
+      target.style.textShadow = isAccent ? '' : 'none';
+      activeAnim?.stop();
+      target.style.transform = 'scale(0.97) rotate(0deg)';
+      activeAnim = animate(
+        target,
+        { scale: [0.97, 1], rotate: [0, 0] },
+        { duration: 0.1, ease: [0.22, 1, 0.36, 1] }
+      );
+      isPlaying = false;
+    };
+
+    const playMorphCycle = () => {
+      if (isPlaying) return;
+      isPlaying = true;
+      clearTimers();
+
+      const anchorW = anchor ? anchor.offsetWidth : node.offsetWidth;
+      const anchorH = anchor ? anchor.offsetHeight : node.offsetHeight;
+
+      HORROR_STEPS.forEach((step, index) => {
+        const tId = setTimeout(() => {
+          target.style.fontFamily = step.font;
+          target.style.fontWeight = step.weight;
+          target.style.color = step.color;
+          target.style.webkitTextFillColor = step.color;
+          target.style.textShadow = step.shadow;
+
+          // Lock horror glyph strictly inside the original Robotic word dimensions (never widens even on frame 0)
+          const rawW = target.offsetWidth || anchorW;
+          const rawH = target.offsetHeight || anchorH;
+          const fitW = anchorW > 0 && rawW > 0 ? anchorW / rawW : 1;
+          const fitH = anchorH > 0 && rawH > 0 ? (anchorH * 1.02) / rawH : 1;
+          const fitScale = Number(Math.min(1, fitW, fitH).toFixed(3));
+
+          activeAnim?.stop();
+          target.style.transform = `scale(${fitScale}) rotate(${step.rotate}deg)`;
+          activeAnim = animate(
+            target,
+            { scale: [Number((fitScale * 0.95).toFixed(3)), fitScale], rotate: [step.rotate, step.rotate] },
+            { duration: 0.06, ease: 'easeOut' }
+          );
+        }, index * STEP_DURATION_MS);
+        timers.push(tId);
+      });
+
+      const endTimer = setTimeout(resetToRobotic, HORROR_STEPS.length * STEP_DURATION_MS);
+      timers.push(endTimer);
+    };
+
+    const stopHover = hover(node, () => {
+      playMorphCycle();
+    });
+
+    return {
+      destroy() {
+        stopHover?.();
+        clearTimers();
+        activeAnim?.stop();
+      },
+    };
+  }
+
+  onMount(() => {
+    // Preload horror fonts cleanly so the very first hover swaps with 0ms delay
+    if (typeof document !== 'undefined' && document.fonts?.load) {
+      document.fonts.load('400 48px "Nosifer"').catch(() => {});
+      document.fonts.load('400 48px "Creepster"').catch(() => {});
+      document.fonts.load('400 48px "Butcherman"').catch(() => {});
+    }
+  });
 </script>
 
 <div class="relative w-full min-h-[92vh] lg:min-h-screen flex items-start justify-center pt-20 sm:pt-24 pb-20 sm:pb-28 overflow-hidden bg-[#080101]" id="hero">
@@ -44,14 +188,45 @@
           </span>
         </div>
 
-        <!-- High-Impact Gen-Z Headline (Wide & Expansive) -->
+        <!-- High-Impact Gen-Z Headline (Robotic Hacker default -> 3x fast Horror fonts on per-word hover) -->
         <h1
           use:motionText={{ immediate: true, y: 20, duration: 0.6, delay: 0.12 }}
-          class="text-left font-black tracking-[-0.035em] leading-[1.06] text-4xl sm:text-5xl lg:text-[52px] xl:text-[60px] text-white mb-4 lg:mb-5 w-full max-w-2xl xl:max-w-3xl"
+          style="font-family: 'Orbitron', system-ui, sans-serif;"
+          class="text-left font-black tracking-[-0.02em] leading-[1.14] text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] text-white mb-4 lg:mb-5 w-full max-w-2xl xl:max-w-3xl"
         >
-          Transforming Ideas & Dreams <br />
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-500 to-red-400 drop-shadow-[0_0_45px_rgba(239,68,68,0.75)]">
-            Into Reality.
+          <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            {#each line1Words as word}
+              <span
+                use:motionWordMorph={{ isAccent: false }}
+                class="hero-word relative inline-block cursor-pointer select-none"
+              >
+                <span aria-hidden="true" class="hero-word-anchor inline-block invisible pointer-events-none whitespace-nowrap">
+                  {word}
+                </span>
+                <span class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span class="hero-word-visual inline-block text-center whitespace-nowrap origin-center will-change-transform">
+                    {word}
+                  </span>
+                </span>
+              </span>
+            {/each}
+          </span>
+          <span class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-1">
+            {#each line2Words as word}
+              <span
+                use:motionWordMorph={{ isAccent: true }}
+                class="hero-word relative inline-block cursor-pointer select-none"
+              >
+                <span aria-hidden="true" class="hero-word-anchor inline-block invisible pointer-events-none whitespace-nowrap">
+                  {word}
+                </span>
+                <span class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span class="hero-word-visual inline-block text-center whitespace-nowrap origin-center text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-500 to-red-400 drop-shadow-[0_0_45px_rgba(239,68,68,0.75)] will-change-transform">
+                    {word}
+                  </span>
+                </span>
+              </span>
+            {/each}
           </span>
         </h1>
 

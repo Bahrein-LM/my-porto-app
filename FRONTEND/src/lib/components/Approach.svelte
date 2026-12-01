@@ -47,8 +47,8 @@
         <!-- Phase Badge Button (Default View) -->
         <div class="transition-all duration-300 group-hover/card:-translate-y-4 group-hover/card:opacity-0 absolute">
           <button use:motionButton={{ hoverScale: 1.05, hoverY: -2, tapScale: 0.95 }} class="relative inline-flex h-14 overflow-hidden rounded-full p-[1px] focus:outline-none">
-            <span class="absolute inset-[-150%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#FFCBCB_0%,#B23939_50%,#FFCBCB_100%)]"></span>
-            <span class="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-2 text-white text-xl font-bold font-mono">
+            <span class="absolute inset-[-250%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#FFCBCB_0%,#B23939_50%,#FFCBCB_100%)]"></span>
+            <span class="relative z-10 inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-2 text-white text-xl font-bold font-mono">
               {phase.order}
             </span>
           </button>
