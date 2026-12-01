@@ -1,4 +1,5 @@
 <script>
+  import MorphWords from './ui/MorphWords.svelte';
   import { certifications } from '../../data';
   import { motionText, motionButton } from '../utils/motion.js';
 
@@ -33,7 +34,10 @@
 
 <section class="py-20 w-full" id="certifications">
   <h1 use:motionText={{ y: 20 }} class="heading text-white mb-4">
-    My <span class="text-red-600">Certification</span> Experiences
+    <MorphWords
+      segments={[{ text: 'My' }, { text: 'Certification', accent: true }, { text: 'Experiences' }]}
+      baseWeight="700"
+    />
   </h1>
   <p use:motionText={{ y: 16, delay: 0.08 }} class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
     Verified credentials in modern frontend engineering, backend architecture, and AI integration.

@@ -1,5 +1,6 @@
 <script>
   import MagicButton from './MagicButton.svelte';
+  import MorphWords from './ui/MorphWords.svelte';
   import { socialMedia } from '../../data';
   import { motionText, motionButton } from '../utils/motion.js';
 </script>
@@ -12,7 +13,14 @@
 
   <div class="flex flex-col items-center text-center max-w-3xl mx-auto relative z-10 px-4 my-auto">
     <h1 use:motionText={{ y: 22 }} class="heading text-white max-w-2xl leading-tight">
-      Ready to take <span class="text-red-600">your</span> digital presence to the next level?
+      <MorphWords
+        segments={[
+          { text: 'Ready to take' },
+          { text: 'your', accent: true },
+          { text: 'digital presence to the next level?' }
+        ]}
+        baseWeight="700"
+      />
     </h1>
     <p use:motionText={{ y: 16, delay: 0.08 }} class="text-red-300 md:mt-8 my-5 text-center text-sm md:text-base max-w-lg">
       Reach out to me today and let&apos;s discuss how I can help you achieve your goals.

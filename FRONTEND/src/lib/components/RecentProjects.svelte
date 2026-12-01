@@ -1,11 +1,15 @@
 <script>
+  import MorphWords from './ui/MorphWords.svelte';
   import { projects } from '../../data';
   import { motionText, motionButton } from '../utils/motion.js';
 </script>
 
 <section class="py-20 w-full" id="projects">
   <h1 use:motionText={{ y: 20 }} class="heading text-white mb-4">
-    A small selection of recent <span class="text-red-600">projects</span>
+    <MorphWords
+      segments={[{ text: 'A small selection of recent' }, { text: 'projects', accent: true }]}
+      baseWeight="700"
+    />
   </h1>
   <p use:motionText={{ y: 16, delay: 0.08 }} class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
     Exploration of interactive 3D web apps, high-concurrency SaaS platforms, and animated showcase sites.

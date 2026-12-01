@@ -1,11 +1,15 @@
 <script>
+  import MorphWords from './ui/MorphWords.svelte';
   import { motionText, motionTextGroup } from '../utils/motion.js';
   const words = "I'm Bahrein Giri Fillahi A'rof, a full‑stack developer in Malang, Indonesia. I specialize in crafting beautiful, responsive front-ends and connecting them to real‑time back‑end systems. If you'd like to build something together, let's connect.";
 </script>
 
 <section class="py-20 w-full" id="aboutme">
   <h1 use:motionText={{ y: 20 }} class="heading text-white mb-12">
-    About <span class="text-red-600">Me</span>
+    <MorphWords
+      segments={[{ text: 'About' }, { text: 'Me', accent: true }]}
+      baseWeight="700"
+    />
   </h1>
 
   <div class="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#160404]/92 p-8 md:p-14 shadow-2xl shadow-red-950/40">

@@ -1,11 +1,15 @@
 <script>
+  import MorphWords from './ui/MorphWords.svelte';
   import { workExperience } from '../../data';
   import { motionText } from '../utils/motion.js';
 </script>
 
 <section class="py-20 w-full" id="experience">
   <h1 use:motionText={{ y: 20 }} class="heading text-white mb-4">
-    My <span class="text-red-600">work experience</span>
+    <MorphWords
+      segments={[{ text: 'My' }, { text: 'work experience', accent: true }]}
+      baseWeight="700"
+    />
   </h1>
   <p use:motionText={{ y: 16, delay: 0.08 }} class="text-center text-slate-400 text-sm md:text-base max-w-xl mx-auto mb-16">
     Hands-on engineering across frontend reactivity, API design, and client-centric product deliveries.
