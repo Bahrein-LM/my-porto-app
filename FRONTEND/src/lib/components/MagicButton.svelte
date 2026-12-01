@@ -13,10 +13,10 @@
   onclick={handleClick}
 >
   <span
-    class="absolute inset-[-1000%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#FFCBCB_0%,#5C1111_50%,#FFCBCB_100%)]"
+    class="absolute inset-[-150%] animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#FFCBCB_0%,#5C1111_50%,#FFCBCB_100%)]"
   ></span>
   <span
-    class="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-slate-950 px-7 font-medium text-white backdrop-blur-3xl gap-2 hover:bg-slate-900 transition-colors {otherClasses}"
+    class="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-lg bg-slate-950 px-7 font-medium text-white gap-2 hover:bg-slate-900 transition-colors {otherClasses}"
   >
     {#if position === 'left'}
       <svg class="w-4 h-4 text-red-300" fill="currentColor" viewBox="0 0 24 24">

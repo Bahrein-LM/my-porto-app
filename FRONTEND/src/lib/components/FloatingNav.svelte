@@ -78,23 +78,33 @@
   onMount(() => {
     const cleanupSfx = initSfxUnlock();
 
+    let sectionOffsets = [];
+    const measureSections = () => {
+      sectionOffsets = navItems
+        .map((item, idx) => {
+          const id = item.link?.replace('#', '');
+          const el = id ? document.getElementById(id) : null;
+          return el ? { idx, top: el.offsetTop } : null;
+        })
+        .filter(Boolean);
+    };
+
     const detectActiveSection = () => {
       const scrollPos = window.scrollY + 220;
       let currentActive = 0;
-      navItems.forEach((item, idx) => {
-        const id = item.link?.replace('#', '');
-        if (!id) return;
-        const sectionEl = document.getElementById(id);
-        if (sectionEl && sectionEl.offsetTop <= scrollPos) {
-          currentActive = idx;
+      for (const sec of sectionOffsets) {
+        if (sec.top <= scrollPos) {
+          currentActive = sec.idx;
         }
-      });
+      }
       if (currentActive !== activeIndex && hoveredIndex === null) {
         activeIndex = currentActive;
       }
     };
 
-    const handleScroll = () => {
+    let scrollRafId = null;
+    const processScroll = () => {
+      scrollRafId = null;
       const currentScrollY = window.scrollY;
       if (currentScrollY < 50) {
         visible = true;
@@ -105,19 +115,33 @@
       detectActiveSection();
     };
 
-    const handleResize = () => updatePillPosition();
+    const handleScroll = () => {
+      if (scrollRafId === null) {
+        scrollRafId = requestAnimationFrame(processScroll);
+      }
+    };
+
+    const handleResize = () => {
+      measureSections();
+      updatePillPosition();
+    };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
+    const bodyObserver = new ResizeObserver(measureSections);
+    bodyObserver.observe(document.body);
 
     // Initial position sync
     tick().then(() => {
+      measureSections();
       detectActiveSection();
       updatePillPosition();
     });
 
     return () => {
+      if (scrollRafId !== null) cancelAnimationFrame(scrollRafId);
       cleanupSfx();
+      bodyObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
     };
@@ -126,7 +150,7 @@
 
 <nav
   aria-label="Primary Navigation"
-  class="fixed top-4 md:top-5 inset-x-0 mx-auto z-[5000] max-w-[95vw] sm:max-w-fit rounded-full p-1.5 sm:p-2 border border-red-900/50 bg-[#090101]/90 backdrop-blur-xl shadow-[0_14px_40px_rgba(0,0,0,0.85),0_0_28px_rgba(220,38,38,0.22)] flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.02] hover:border-red-600/55 hover:shadow-[0_16px_45px_rgba(0,0,0,0.9),0_0_36px_rgba(239,68,68,0.32)] motion-reduce:transition-opacity motion-reduce:transform-none before:content-[''] before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-red-500/55 before:to-transparent before:pointer-events-none {visible ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-28 scale-90 opacity-0 pointer-events-none'}"
+  class="fixed top-4 md:top-5 inset-x-0 mx-auto z-[5000] max-w-[95vw] sm:max-w-fit rounded-full p-1.5 sm:p-2 border border-red-900/50 bg-[#090101]/92 backdrop-blur-md shadow-[0_14px_40px_rgba(0,0,0,0.85),0_0_28px_rgba(220,38,38,0.22)] flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.02] hover:border-red-600/55 hover:shadow-[0_16px_45px_rgba(0,0,0,0.9),0_0_36px_rgba(239,68,68,0.32)] motion-reduce:transition-opacity motion-reduce:transform-none before:content-[''] before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-red-500/55 before:to-transparent before:pointer-events-none {visible ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-28 scale-90 opacity-0 pointer-events-none'}"
 >
   <div
     bind:this={navContainerRef}

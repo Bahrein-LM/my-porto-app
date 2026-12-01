@@ -7,14 +7,16 @@
     About <span class="text-red-600">Me</span>
   </h1>
 
-  <div class="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#1a0505]/70 backdrop-blur-xl p-8 md:p-14 shadow-2xl shadow-red-950/40">
+  <div class="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#160404]/92 p-8 md:p-14 shadow-2xl shadow-red-950/40">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
       <!-- Profile Card -->
       <div class="flex justify-center items-center">
         <div class="relative group p-2 rounded-full bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 shadow-2xl shadow-red-600/30">
           <img
-            src="/pp-2.jpg"
+            src="/pp-2.webp"
             alt="Bahrein Giri F.A. - Profile"
+            loading="lazy"
+            decoding="async"
             class="w-[200px] h-[200px] md:w-[260px] md:h-[260px] lg:w-[300px] lg:h-[300px] rounded-full object-cover border-4 border-[#110303] transition-transform duration-500 group-hover:scale-105"
           />
         </div>

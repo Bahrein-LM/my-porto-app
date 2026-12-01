@@ -12,8 +12,9 @@
   let explosions = $state([]);
   let nextExplosionId = 1;
 
-  // 96 continuous staggered blood-drizzle streams across 2%–98% width (zero pauses, always drizzling)
-  const beams = Array.from({ length: 96 }, (_, i) => {
+  // 44 continuous staggered blood-drizzle streams across 2%–98% width (zero pauses, lightweight GPU compositing)
+  const BEAM_COUNT = 44;
+  const beams = Array.from({ length: BEAM_COUNT }, (_, i) => {
     const heights = ['h-12', 'h-16', 'h-20', 'h-24', 'h-28', 'h-32'];
     const widths = ['w-[1.5px]', 'w-[2px]', 'w-[2px]', 'w-[2.5px]'];
     const gradients = [
@@ -27,28 +28,32 @@
     return {
       left: Number(leftScatter.toFixed(1)),
       duration: Number((5.0 + ((i * 0.73) % 4.2)).toFixed(2)),
-      phase: Number((((i + 0.5) / 96 + ((i * 0.37) % 0.08)) % 1).toFixed(4)),
+      phase: Number((((i + 0.5) / BEAM_COUNT + ((i * 0.37) % 0.08)) % 1).toFixed(4)),
       className: `${heights[i % heights.length]} ${widths[i % widths.length]} ${gradients[i % gradients.length]}`,
     };
   });
 
+  const pendingTimeouts = new Set();
+
   function spawnExplosion(leftPercent, floorY) {
     const id = nextExplosionId++;
-    const droplets = Array.from({ length: 12 }, (_, idx) => ({
+    const droplets = Array.from({ length: 10 }, (_, idx) => ({
       id: idx,
-      dx: Math.round(Math.random() * 84 - 42),
-      dy: Math.round(Math.random() * -56 - 10),
-      dur: Math.round(Math.random() * 750 + 480),
+      dx: Math.round(Math.random() * 80 - 40),
+      dy: Math.round(Math.random() * -52 - 10),
+      dur: Math.round(Math.random() * 680 + 460),
       size: Math.random() > 0.55 ? 'h-1.5 w-1.5' : 'h-1 w-1',
     }));
 
-    // Keep active splash array bounded cleanly for 60fps performance
-    const nextList = explosions.length > 20 ? explosions.slice(-18) : explosions;
+    // Keep active splash array tightly bounded for smooth 60fps performance
+    const nextList = explosions.length >= 10 ? explosions.slice(-9) : explosions;
     explosions = [...nextList, { id, left: leftPercent, top: floorY, droplets }];
 
-    setTimeout(() => {
+    const tId = setTimeout(() => {
+      pendingTimeouts.delete(tId);
       explosions = explosions.filter((e) => e.id !== id);
-    }, 1350);
+    }, 1250);
+    pendingTimeouts.add(tId);
   }
 
   onMount(() => {
@@ -58,11 +63,23 @@
     if (prefersReducedMotion) return;
 
     let destroyed = false;
+    let isSectionVisible = true;
+    let isFooterNear = false;
+    let isTabVisible = document.visibilityState !== 'hidden';
     const activeAnimations = new Set();
 
-    const getFloorY = () => {
-      if (!parentRef || !containerRef) return 1800;
-      return Math.max(400, containerRef.offsetTop);
+    // Cache layout metrics via ResizeObserver so beam cycles never force synchronous layout reflow
+    let cachedFloorY = Math.max(400, containerRef.offsetTop);
+    const cachedBeamHeights = new Array(BEAM_COUNT).fill(96);
+
+    const refreshMetrics = () => {
+      if (!parentRef || !containerRef) return;
+      cachedFloorY = Math.max(400, containerRef.offsetTop);
+      for (let i = 0; i < BEAM_COUNT; i++) {
+        if (beamRefs[i]) {
+          cachedBeamHeights[i] = beamRefs[i].offsetHeight || 96;
+        }
+      }
     };
 
     const startBeamCycle = (beamIndex, isInitial = false) => {
@@ -71,8 +88,8 @@
       const beam = beams[beamIndex];
       if (!el || !el.animate) return;
 
-      const floorY = getFloorY();
-      const beamHeight = el.offsetHeight || 96;
+      const floorY = cachedFloorY;
+      const beamHeight = cachedBeamHeights[beamIndex];
       const startY = -beamHeight - 20;
       // Bottom tip of the beam reaches exact floorY when translateY = floorY - beamHeight
       const impactY = Math.max(200, floorY - beamHeight + 4);
@@ -80,8 +97,8 @@
 
       const fallAnim = el.animate(
         [
-          { transform: `translateY(${startY}px) scaleY(1)`, opacity: 0.92 },
-          { transform: `translateY(${impactY}px) scaleY(1)`, opacity: 0.95 },
+          { transform: `translate3d(0, ${startY}px, 0) scaleY(1)`, opacity: 0.92 },
+          { transform: `translate3d(0, ${impactY}px, 0) scaleY(1)`, opacity: 0.95 },
         ],
         {
           duration: durationMs,
@@ -94,30 +111,38 @@
         fallAnim.currentTime = beam.phase * durationMs;
       }
 
+      if (!isTabVisible || !isSectionVisible) {
+        fallAnim.pause();
+      }
+
       activeAnimations.add(fallAnim);
 
       fallAnim.onfinish = () => {
         activeAnimations.delete(fallAnim);
         if (destroyed) return;
 
-        const currentFloorY = getFloorY();
+        const currentFloorY = cachedFloorY;
 
-        // Trigger blood splash right as tip hits the Footer floor
-        if (document.visibilityState !== 'hidden') {
+        // Only allocate splash DOM elements when Footer floor is actually near/in the viewport
+        if (isTabVisible && isFooterNear) {
           spawnExplosion(beam.left, currentFloorY);
         }
 
         // Collapse droplet tail cleanly into the Footer floor instead of cutting off mid-air
         const absorbAnim = el.animate(
           [
-            { transform: `translateY(${impactY}px) scaleY(1)`, opacity: 0.95 },
-            { transform: `translateY(${currentFloorY}px) scaleY(0.08)`, opacity: 0 },
+            { transform: `translate3d(0, ${impactY}px, 0) scaleY(1)`, opacity: 0.95 },
+            { transform: `translate3d(0, ${currentFloorY}px, 0) scaleY(0.08)`, opacity: 0 },
           ],
           {
             duration: 140,
             easing: 'ease-in',
           }
         );
+
+        if (!isTabVisible || !isSectionVisible) {
+          absorbAnim.pause();
+        }
 
         activeAnimations.add(absorbAnim);
 
@@ -131,15 +156,62 @@
       };
     };
 
-    // Wait a tick for initial layout heights to settle before starting all 96 streams
+    const syncRainState = () => {
+      const shouldPlay = isTabVisible && isSectionVisible;
+      activeAnimations.forEach((anim) => {
+        if (shouldPlay) {
+          if (anim.playState === 'paused') anim.play();
+        } else if (anim.playState === 'running') {
+          anim.pause();
+        }
+      });
+    };
+
+    const handleVisibilityChange = () => {
+      isTabVisible = document.visibilityState !== 'hidden';
+      if (!isTabVisible) {
+        explosions = [];
+      }
+      syncRainState();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        isSectionVisible = entries[0]?.isIntersecting ?? true;
+        syncRainState();
+      },
+      { rootMargin: '150px 0px' }
+    );
+    sectionObserver.observe(parentRef);
+
+    const footerObserver = new IntersectionObserver(
+      (entries) => {
+        isFooterNear = entries[0]?.isIntersecting ?? false;
+      },
+      { rootMargin: '250px 0px' }
+    );
+    footerObserver.observe(containerRef);
+
+    const resizeObserver = new ResizeObserver(refreshMetrics);
+    resizeObserver.observe(parentRef);
+
+    // Wait a tick for initial layout heights to settle before starting all streams
     requestAnimationFrame(() => {
       if (!destroyed) {
+        refreshMetrics();
         beams.forEach((_, idx) => startBeamCycle(idx, true));
       }
     });
 
     return () => {
       destroyed = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      sectionObserver.disconnect();
+      footerObserver.disconnect();
+      resizeObserver.disconnect();
+      pendingTimeouts.forEach((tId) => clearTimeout(tId));
+      pendingTimeouts.clear();
       activeAnimations.forEach((anim) => anim.cancel());
       activeAnimations.clear();
     };
@@ -160,13 +232,13 @@
   ></div>
 
   <!-- Falling Blood Rain Beams Layer (Background z-0, spanning Hero/About border to Footer) -->
-  <div aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden [contain:layout_style_paint]">
     {#each beams as beam, index}
       <div
         bind:this={beamRefs[index]}
-        style="left: {beam.left}%; top: 0; transform: translateY(-200px); transform-origin: bottom center;"
+        style="left: {beam.left}%; top: 0; transform: translate3d(0, -200px, 0); transform-origin: bottom center;"
         class={cn(
-          "blood-beam absolute rounded-full bg-gradient-to-t to-transparent opacity-90 shadow-[0_0_12px_rgba(220,38,38,0.6)] will-change-transform after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-2 after:rounded-full after:bg-red-400/95 after:shadow-[0_0_8px_rgba(239,68,68,0.95)]",
+          "blood-beam absolute rounded-full bg-gradient-to-t to-transparent opacity-90 will-change-transform after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:-translate-x-1/2 after:w-1 after:h-2 after:rounded-full after:bg-red-400/95",
           beam.className
         )}
       ></div>

@@ -35,14 +35,21 @@
       const width = containerRef.clientWidth || window.innerWidth;
       const height = containerRef.clientHeight || window.innerHeight;
 
+      // Volumetric fog is soft/blurred by design; rendering at 0.45x scale cuts fragment GPU load by ~10x vs 1.5x DPR with identical smooth mist look
+      const FOG_RENDER_SCALE = 0.45;
+      const calcRenderSize = (w, h) => ({
+        rw: Math.max(1, Math.round(w * FOG_RENDER_SCALE)),
+        rh: Math.max(1, Math.round(h * FOG_RENDER_SCALE)),
+      });
+
       renderer = new THREE.WebGLRenderer({
         antialias: false,
         alpha: true,
         powerPreference: 'high-performance',
       });
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(width, height);
+      const { rw: initRw, rh: initRh } = calcRenderSize(width, height);
+      renderer.setPixelRatio(1);
+      renderer.setSize(initRw, initRh, false);
       renderer.setClearColor(0x080101, 1);
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
@@ -51,7 +58,7 @@
 
       const uniforms = {
         uTime: { value: 12.5 },
-        uResolution: { value: new THREE.Vector2(width * dpr, height * dpr) },
+        uResolution: { value: new THREE.Vector2(initRw, initRh) },
         uMouse: { value: new THREE.Vector2(0.0, 0.0) },
         uHighlightColor: { value: new THREE.Color(highlightColor) },
         uMidtoneColor: { value: new THREE.Color(midtoneColor) },
@@ -104,6 +111,20 @@
           return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
         }
 
+        // 3-Octave warp noise for lightweight domain warping + 4-Octave detail pass
+        float fbm3(vec2 p) {
+          float value = 0.0;
+          float amplitude = 0.52;
+          mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+
+          for (int i = 0; i < 3; i++) {
+            value += amplitude * noise(p);
+            p = rot * p * 2.02 + vec2(17.1, 31.7);
+            amplitude *= 0.5;
+          }
+          return value;
+        }
+
         // 4-Octave Fractional Brownian Motion for smooth rolling fog layers
         float fbm(vec2 p) {
           float value = 0.0;
@@ -127,14 +148,14 @@
 
           // First domain-warp layer (slow drifting mist currents across full canvas)
           vec2 q = vec2(
-            fbm(st + vec2(0.0, 0.0) + 0.35 * t),
-            fbm(st + vec2(5.2, 1.3) - 0.28 * t)
+            fbm3(st + vec2(0.0, 0.0) + 0.35 * t),
+            fbm3(st + vec2(5.2, 1.3) - 0.28 * t)
           );
 
           // Second domain-warp layer (swirling volumetric tendrils)
           vec2 r = vec2(
-            fbm(st + 1.9 * q + vec2(1.7, 9.2) + 0.45 * t + mouseDrift),
-            fbm(st + 1.9 * q + vec2(8.3, 2.8) - 0.38 * t - mouseDrift * 0.6)
+            fbm3(st + 1.9 * q + vec2(1.7, 9.2) + 0.45 * t + mouseDrift),
+            fbm3(st + 1.9 * q + vec2(8.3, 2.8) - 0.38 * t - mouseDrift * 0.6)
           );
 
           float f = fbm(st + 1.7 * r + 0.12 * t);
@@ -169,9 +190,14 @@
       scene.add(mesh);
 
       // Smooth mouse parallax target
+      let isInViewport = true;
+      let isTabVisible = document.visibilityState !== 'hidden';
+      let animationFrameId = null;
+      let lastTime = performance.now();
+
       const targetMouse = new THREE.Vector2(0, 0);
       const handlePointerMove = (e) => {
-        if (!mouseControls || prefersReducedMotion) return;
+        if (!mouseControls || prefersReducedMotion || !isInViewport || !isTabVisible) return;
         const rect = containerRef.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         targetMouse.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2.0;
@@ -182,23 +208,59 @@
         window.addEventListener('pointermove', handlePointerMove, { passive: true });
       }
 
-      let isVisible = true;
+      const animate = (now) => {
+        if (!isInViewport || !isTabVisible || prefersReducedMotion) {
+          animationFrameId = null;
+          return;
+        }
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        uniforms.uTime.value = (uniforms.uTime.value + dt * speed) % 10000;
+        uniforms.uMouse.value.lerp(targetMouse, 0.04);
+        renderer.render(scene, camera);
+        animationFrameId = requestAnimationFrame(animate);
+      };
+
+      const syncActivity = () => {
+        const shouldRun = isInViewport && isTabVisible && !prefersReducedMotion;
+        if (shouldRun && animationFrameId === null) {
+          lastTime = performance.now();
+          animationFrameId = requestAnimationFrame(animate);
+        } else if (!shouldRun && animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      };
+
       const intersectionObserver = new IntersectionObserver(
         (entries) => {
-          isVisible = entries[0]?.isIntersecting ?? true;
+          isInViewport = entries[0]?.isIntersecting ?? true;
+          syncActivity();
         },
-        { threshold: 0.02 }
+        { threshold: 0.01 }
       );
       intersectionObserver.observe(containerRef);
 
+      const handleVisibilityChange = () => {
+        isTabVisible = document.visibilityState !== 'hidden';
+        syncActivity();
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+
+      let lastW = width;
+      let lastH = height;
       const handleResize = () => {
         if (!containerRef || !renderer) return;
         const w = containerRef.clientWidth || window.innerWidth;
         const h = containerRef.clientHeight || window.innerHeight;
-        const curDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        renderer.setPixelRatio(curDpr);
-        renderer.setSize(w, h);
-        uniforms.uResolution.value.set(w * curDpr, h * curDpr);
+        if (w === lastW && h === lastH) return;
+        lastW = w;
+        lastH = h;
+        const { rw, rh } = calcRenderSize(w, h);
+        renderer.setSize(rw, rh, false);
+        uniforms.uResolution.value.set(rw, rh);
+        renderer.render(scene, camera);
       };
 
       const resizeObserver = new ResizeObserver(handleResize);
@@ -206,28 +268,11 @@
 
       // Render initial frame immediately (important for reduced-motion or instant load)
       renderer.render(scene, camera);
-
-      let animationFrameId = null;
-      let lastTime = performance.now();
-
-      const animate = (now) => {
-        animationFrameId = requestAnimationFrame(animate);
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-
-        if (!isVisible || document.visibilityState === 'hidden') return;
-
-        uniforms.uTime.value += dt * speed;
-        uniforms.uMouse.value.lerp(targetMouse, 0.04);
-        renderer.render(scene, camera);
-      };
-
-      if (!prefersReducedMotion) {
-        animationFrameId = requestAnimationFrame(animate);
-      }
+      syncActivity();
 
       return () => {
         if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
         if (mouseControls) window.removeEventListener('pointermove', handlePointerMove);
         intersectionObserver.disconnect();
         resizeObserver.disconnect();

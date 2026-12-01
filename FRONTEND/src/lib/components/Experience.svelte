@@ -17,7 +17,7 @@
       >
         <div class="flex lg:flex-row flex-col lg:items-center gap-6">
           <div class="w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-2xl bg-black/40 border border-white/[0.1] p-3 flex items-center justify-center shrink-0">
-            <img src={card.thumbnail} alt={card.title} class="w-full h-full object-contain" />
+            <img src={card.thumbnail} alt={card.title} loading="lazy" decoding="async" class="w-full h-full object-contain" />
           </div>
 
           <div class="flex flex-col text-left">

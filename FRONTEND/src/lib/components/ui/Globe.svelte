@@ -40,9 +40,9 @@
     let cameraZ = calcCameraZ(initW, initH);
     camera.position.z = cameraZ;
 
-    // Renderer setup
+    // Renderer setup (cap DPR at 1.5 to prevent excessive fragment work on high-DPI monitors)
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(initW, initH);
     renderer.setClearColor(0x000000, 0); // Transparent canvas
     containerRef.appendChild(renderer.domElement);
@@ -139,8 +139,11 @@
       .ringPropagationSpeed(RING_PROPAGATION_SPEED)
       .ringRepeatPeriod(900);
 
-    const ringInterval = setInterval(() => {
-      if (!globe || globalHubPoints.length === 0) return;
+    let isInViewport = true;
+    let isTabVisible = document.visibilityState !== 'hidden';
+
+    const updateRings = () => {
+      if (!globe || globalHubPoints.length === 0 || !isInViewport || !isTabVisible) return;
       const count = Math.min(16, globalHubPoints.length);
       const ringIndices = genRandomNumbers(0, globalHubPoints.length, count);
       const activeRings = globalHubPoints
@@ -151,7 +154,10 @@
           color: d.color,
         }));
       globe.ringsData(activeRings);
-    }, 1200);
+    };
+    updateRings();
+
+    const ringInterval = setInterval(updateRings, 1200);
 
     // Handle initial orientation
     if (globeConfig.initialPosition) {
@@ -159,14 +165,60 @@
       globe.rotation.x = (globeConfig.initialPosition.lat * Math.PI) / 180;
     }
 
-    // Animation Loop
-    let animationFrameId;
+    // Animation Loop (strictly paused when scrolled offscreen or tab hidden)
+    let animationFrameId = null;
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
+      if (!isInViewport || !isTabVisible) {
+        animationFrameId = null;
+        return;
+      }
       controls.update();
       renderer.render(scene, camera);
+      animationFrameId = requestAnimationFrame(animate);
     };
-    animate();
+
+    let resumeTimer = null;
+    const syncActivity = (stagger = false) => {
+      if (resumeTimer !== null) {
+        clearTimeout(resumeTimer);
+        resumeTimer = null;
+      }
+      const shouldRun = isInViewport && isTabVisible;
+      if (shouldRun && animationFrameId === null) {
+        if (stagger) {
+          resumeTimer = setTimeout(() => {
+            resumeTimer = null;
+            if (isInViewport && isTabVisible && animationFrameId === null) {
+              animationFrameId = requestAnimationFrame(animate);
+            }
+          }, 60);
+        } else {
+          animationFrameId = requestAnimationFrame(animate);
+        }
+      } else if (!shouldRun && animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isInViewport = entries[0]?.isIntersecting ?? true;
+        syncActivity(isInViewport);
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(containerRef);
+
+    const handleVisibilityChange = () => {
+      isTabVisible = document.visibilityState !== 'hidden';
+      syncActivity(isTabVisible);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Render initial frame and start loop if visible
+    renderer.render(scene, camera);
+    syncActivity(false);
 
     // Resize observer
     const resizeObserver = new ResizeObserver((entries) => {
@@ -187,8 +239,11 @@
 
     // Cleanup on destroy
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (resumeTimer !== null) clearTimeout(resumeTimer);
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
       clearInterval(ringInterval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       controls.dispose();
       renderer.dispose();

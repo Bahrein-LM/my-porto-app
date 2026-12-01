@@ -26,6 +26,8 @@
             <img
               src={item.img}
               alt={item.title}
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover object-center opacity-40 group-hover/bento:scale-105 transition duration-500 {item.imgClassName}"
             />
           </div>
@@ -33,7 +35,7 @@
 
         {#if item.spareImg}
           <div class="absolute right-0 bottom-0 pointer-events-none opacity-40">
-            <img src={item.spareImg} alt="decorative" class="w-full h-full object-cover" />
+            <img src={item.spareImg} alt="decorative" loading="lazy" decoding="async" class="w-full h-full object-cover" />
           </div>
         {/if}
 

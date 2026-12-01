@@ -13,18 +13,22 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 w-full mx-auto">
     {#each projects as project}
       <div
-        class="group relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#1a0505]/80 backdrop-blur-xl p-6 md:p-8 flex flex-col justify-between shadow-2xl shadow-red-950/40 hover:border-red-600/50 hover:shadow-red-900/30 transition-all duration-300"
+        class="group relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#160404]/92 p-6 md:p-8 flex flex-col justify-between shadow-2xl shadow-red-950/40 hover:border-red-600/50 hover:shadow-red-900/30 transition-all duration-300"
       >
         <!-- Project Preview Image -->
         <div class="relative w-full h-[220px] md:h-[280px] rounded-2xl overflow-hidden mb-6 flex items-center justify-center bg-[#1c0404]">
           <img
             src="/bg.png"
             alt="background grid"
+            loading="lazy"
+            decoding="async"
             class="absolute inset-0 w-full h-full object-cover opacity-60"
           />
           <img
             src={project.img}
             alt={project.title}
+            loading="lazy"
+            decoding="async"
             class="relative z-10 max-h-[85%] object-contain group-hover:scale-105 transition-transform duration-500"
           />
         </div>
@@ -47,7 +51,7 @@
                 class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#1c0404] border border-white/[0.2] flex items-center justify-center p-1.5 shadow-md"
                 style="margin-left: {index === 0 ? '0' : '-8px'}; z-index: {10 - index};"
               >
-                <img src={icon} alt="tech icon" class="w-full h-full object-contain" />
+                <img src={icon} alt="tech icon" loading="lazy" decoding="async" class="w-full h-full object-contain" />
               </div>
             {/each}
           </div>

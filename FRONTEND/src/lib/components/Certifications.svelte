@@ -43,7 +43,7 @@
       <div
         role="button"
         tabindex="0"
-        class="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#1a0505]/70 backdrop-blur-xl p-5 md:p-6 flex flex-col shadow-xl shadow-red-950/40 hover:border-red-600/40 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
+        class="group relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#160404]/92 p-5 md:p-6 flex flex-col shadow-xl shadow-red-950/40 hover:border-red-600/40 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500"
         onclick={() => openCert(cert)}
         onkeydown={(e) => handleKeydown(e, cert)}
       >
@@ -52,6 +52,8 @@
           <img
             src={cert.src}
             alt={cert.name}
+            loading="lazy"
+            decoding="async"
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">

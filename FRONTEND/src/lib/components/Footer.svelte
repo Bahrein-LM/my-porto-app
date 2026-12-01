@@ -6,7 +6,7 @@
 <footer class="w-full min-h-[75vh] flex flex-col justify-between pt-28 sm:pt-36 lg:pt-40 pb-8 sm:pb-10 relative overflow-hidden" id="contact">
   <!-- Subtle Background Glow (Contained within footer bounds) -->
   <div class="w-full h-full absolute inset-0 pointer-events-none opacity-40 overflow-hidden">
-    <img src="/footer-grid.svg" alt="grid" class="w-full h-full object-cover opacity-25" />
+    <img src="/footer-grid.svg" alt="grid" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-25" />
   </div>
 
   <div class="flex flex-col items-center text-center max-w-3xl mx-auto relative z-10 px-4 my-auto">
@@ -37,7 +37,7 @@
           title={profile.title}
           class="w-10 h-10 flex justify-center items-center backdrop-blur-md bg-red-950/70 hover:bg-red-900 rounded-xl border border-red-800/60 shadow-lg shadow-red-950/50 hover:scale-110 transition-all duration-200"
         >
-          <img src={profile.img} alt={profile.title} class="w-5 h-5 object-contain" />
+          <img src={profile.img} alt={profile.title} loading="lazy" decoding="async" class="w-5 h-5 object-contain" />
         </a>
       {/each}
     </div>
