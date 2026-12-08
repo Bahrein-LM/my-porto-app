@@ -1,25 +1,22 @@
 {
   "name": "my-porto-app",
   "version": "1.0.0",
-  "description": "Executive Full-Stack Platform built with Svelte 5 & CodeIgniter 4",
+  "description": "Executive Frontend Portfolio built with Svelte 5, Vite 8 & Three.js (REST API decoupled)",
   "main": "scripts/dev.js",
   "scripts": {
     "dev": "node scripts/dev.js",
     "dev:frontend": "npm --prefix FRONTEND run dev",
-    "dev:backend": "php BACKEND/spark serve --port 8080",
+    "build": "npm --prefix FRONTEND run build",
     "build:frontend": "npm --prefix FRONTEND run build",
-    "team:status": "node scripts/team_orchestrator.js status",
-    "team:pipeline": "node scripts/team_orchestrator.js pipeline"
+    "preview:frontend": "npm --prefix FRONTEND run preview"
   },
   "keywords": [
     "svelte",
     "svelte5",
-    "codeigniter4",
-    "fullstack",
-    "executive-website",
-    "influencer",
-    "corporate",
-    "umkm"
+    "vite",
+    "threejs",
+    "frontend",
+    "portfolio"
   ],
   "author": "Senior Full-Stack Architect",
   "license": "MIT"

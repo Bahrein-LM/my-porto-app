@@ -188,3 +188,10 @@ export const socialMedia = [
     title: "LinkedIn",
   },
 ];
+
+export {
+  platformStats,
+  serviceOfferings,
+  featuredCaseStudies,
+  leadClientTypes,
+} from "./backendData.js";

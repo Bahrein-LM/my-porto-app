@@ -6,12 +6,6 @@
   "outputDirectory": "FRONTEND/dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "functions": {
-    "api/**/*.js": {
-      "maxDuration": 10,
-      "memory": 256
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -66,28 +60,11 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
-    },
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, no-cache, must-revalidate, proxy-revalidate"
-        },
-        {
-          "key": "Pragma",
-          "value": "no-cache"
-        }
-      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
-    {
-      "source": "/((?!api/|assets/|_vercel/|\\.).*)",
+      "source": "/((?!assets/|_vercel/|\\.).*)",
       "destination": "/index.html"
     }
   ]
